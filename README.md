@@ -16,7 +16,3 @@ App de finanças pessoais em um único arquivo HTML, em branco. Cada pessoa guar
 3. Envie para a `main`.
 
 O aviso de atualização usa `https://allanandrada-dev.github.io/controle-financeiro-alan/` e só funciona com o GitHub Pages ligado (branch `main`, pasta raiz). Se o endereço mudar, altere `SITE` no app.
-
-## Pendência
-
-Esta versão veio do app publicado no Claude e não tem a busca de cotações pela brapi, que existe no arquivo do computador já compartilhado. Junte as duas antes de distribuir.

@@ -843,7 +843,7 @@ main.wrap{padding-bottom:96px}
   <div class="card" style="margin-bottom:20px">
     <div class="roh"><h2>Por ativo</h2><button id="atvEd">Editar valores</button></div>
     <div class="small" style="margin-bottom:8px">Os valores são da última posição registrada no mês escolhido acima, e as variações comparam com o registro anterior (a data está no título da coluna) e com o mês anterior. Edite um valor para corrigir ou atualizar essa posição. A coluna Cotação atual mostra o último preço de cada FII e ação na B3 e o valor da cota dos fundos de investimento identificados, buscado na web quando você toca em Atualizar cotações. O mesmo botão já troca o valor de cada ativo com cotação, no registro mais recente do mês atual, por quantidade de cotas × cotação; preencha a quantidade na coluna Cota quando faltar. Em meses passados, só a cotação é atualizada.</div>
-    <div class="bar" style="margin:8px 0"><button id="cotBtn" hidden>Atualizar cotações</button><button id="cvmBtn" hidden>Cotas de fundos</button><span class="small" id="cotSt"></span></div>
+    <div class="bar" style="margin:8px 0"><button id="cotBtn" hidden>Atualizar cotações</button><button id="brapiEd" hidden>Chave da brapi</button><button id="cvmBtn" hidden>Cotas de fundos</button><span class="small" id="cotSt"></span></div>
     <div class="small" id="cotSrc" style="margin-bottom:8px"></div>
     <div class="panel" id="cvmP" hidden></div>
     <div class="panel" id="cotDif" role="status" hidden></div>
@@ -1163,13 +1163,49 @@ function temCot(a){return a.classe!==PREV&&!a.nomeFundo&&!!TKa(a)&&(!!a.ticker||
 let smp=null;
 function bdAntes(d,n){const x=new Date(d+'T12:00:00');let k=0;while(k<n){x.setDate(x.getDate()-1);if(x.getDay()%6)k++}return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 function cKey(a){if(a.nomeFundo)return 'F:'+a.id;const t=TKa(a);return temCot(a)?t:null}
+/*BRAPI-JS*/
+/* No HTML avulso (sem o Claude) as cotações de ações e FIIs vêm da brapi.dev, com a chave gratuita de cada pessoa, guardada só no navegador dela. */
+const AVULSO=!window.claude?.use,BK='controleFinanceiroModelo.brapiChave';
+function brapiKey(){try{return localStorage.getItem(BK)||''}catch(e){return ''}}
+function brapiPanel(msg){let p=$('brapiP');if(!p){p=document.createElement('div');p.id='brapiP';p.className='panel';p.style.margin='0 0 10px';$('cotSt').parentElement.insertAdjacentElement('afterend',p)}
+  const k=brapiKey();p.hidden=false;p.innerHTML=`<div class="small" style="margin-bottom:8px">${esc(msg)} As cotações de ações e FIIs vêm da brapi.dev, um serviço brasileiro com plano gratuito (1.000 consultas por mês, uma por ativo, com atraso de até 30 minutos). Crie uma conta grátis em <a href="https://brapi.dev" target="_blank" rel="noopener">brapi.dev</a>, copie a sua chave (token) no painel e cole aqui. A chave fica guardada só neste navegador e não vai no backup. Para fundos de investimento, use o botão Cotas de fundos.</div><div class="bar" style="margin:0"><input id="brapiIn" type="password" autocomplete="off" placeholder="${k?'Cole a chave nova para trocar':'Cole sua chave da brapi'}" style="flex:1;min-width:200px" aria-label="Chave da brapi"><button class="pri" id="brapiOk">Salvar e atualizar</button><button id="brapiX">Cancelar</button>${k?'<button id="brapiDel">Apagar chave</button>':''}</div>`;
+  $('brapiOk').onclick=()=>{const v=$('brapiIn').value.trim();if(!v){toast('Cole a chave primeiro');return}try{localStorage.setItem(BK,v)}catch(e){toast('Este navegador não deixou guardar a chave');return}p.hidden=true;cotBrapi()};
+  $('brapiX').onclick=()=>{p.hidden=true};
+  const d=$('brapiDel');if(d)d.onclick=()=>{try{localStorage.removeItem(BK)}catch(e){}p.hidden=true;toast('Chave apagada deste navegador')};
+  $('brapiIn').focus()}
+/* abre a chave guardada a qualquer hora, para conferir, trocar ou apagar; mostra só o final dela */
+$('brapiEd').hidden=!AVULSO;
+$('brapiEd').onclick=()=>{const p=$('brapiP');if(p&&!p.hidden){p.hidden=true;return}const k=brapiKey();brapiPanel(k?`Chave guardada neste navegador${k.length>8?', terminada em '+k.slice(-4):''}. Para trocar, cole a nova e salve.`:'Nenhuma chave guardada neste navegador.')};
+async function cotBrapi(){const key=brapiKey();if(!key){brapiPanel('Para buscar cotações sem o Claude, informe a sua chave gratuita da brapi.');return}
+  const b=$('cotBtn'),D=datas(),last=D[D.length-1],dA=S.data;
+  let tks=[...new Set(ativos().filter(a=>temCot(a)&&(cotNovo(a)||last&&Number(lastAt(a,last)?.v)>0)).map(a=>TKa(a)))];
+  if(!tks.length)tks=[...new Set(ativos().filter(a=>temCot(a)).map(a=>TKa(a)))];
+  const fds=ativos().filter(ehFundo);
+  if(!tks.length){toast(fds.length?'Para fundos de investimento, use o botão Cotas de fundos.':'Nenhuma ação ou FII com código (por exemplo PETR4 ou MXRF11) para buscar');return}
+  const spD=t=>{try{const d=new Date(t);return isNaN(d)?null:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(d)}catch(e){return null}};
+  b.disabled=true;$('cotSt').textContent='Buscando '+tks.length+(tks.length>1?' cotações':' cotação')+' na brapi.dev…';
+  let auth=false,lim=false;const it={},falhou=[];
+  try{
+    const rs=await Promise.allSettled(tks.map(async t=>{const r=await fetch('https://brapi.dev/api/quote/'+encodeURIComponent(t),{headers:{Authorization:'Bearer '+key}});
+      if(r.status===401||r.status===403){auth=true;throw 0}if(r.status===402||r.status===429){lim=true;throw 0}if(!r.ok)throw 0;
+      const j=await r.json(),x=j?.results?.[0],p=Number(x?.regularMarketPrice);if(!(p>0))throw 0;
+      it[t]={preco:Math.round(p*100)/100,data:spD(x.regularMarketTime)||today(),fonte:'brapi.dev'}}));
+    rs.forEach((x,i)=>{if(x.status!=='fulfilled')falhou.push(tks[i])});
+    const n=Object.keys(it).length;
+    if(!n){if(auth)brapiPanel('A brapi recusou a chave informada. Confira e cole de novo.');else toast(lim?'O limite de consultas da brapi foi atingido. Tente mais tarde.':'Não consegui falar com a brapi.dev agora. Confira a internet e tente de novo.');return}
+    await write('config/cotacoes',{atualizadoEm:new Date().toISOString(),itens:{...(S.config.cotacoes?.itens||{}),...it},fontes:['https://brapi.dev']},true);
+    const ap=cotAplica(dA,new Set(Object.keys(it)));
+    toast(`${n} ${n>1?'cotações atualizadas':'cotação atualizada'} pela brapi.dev.`+(falhou.length?' Sem cotação: '+falhou.join(', ')+'.':'')+(fds.length?' Para os fundos, use Cotas de fundos.':'')+' '+ap);
+  }catch(e){console.error(e);toast('Não consegui buscar as cotações.')}
+  finally{b.disabled=false;render()}}
+/*FIM-BRAPI-JS*/
 function cotCell(a){const t=cKey(a);if(!t)return '';const c=S.config.cotacoes?.itens?.[t];if(!c||c.preco==null)return '<span class="small">–</span>';
   let h=esc(a.nomeFundo?'R$ '+Number(c.preco).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:8}):fm(c.preco));const q=Number(a.cota);if(q>0&&q<100000)h+=`<div class="small">${esc(NUM.format(q).replace(',00',''))} cotas: ${esc(fm(q*c.preco))}</div>`;if(c.data){const old=c.data<bdAntes(today(),a.nomeFundo?3:1);h+=`<div class="small${old?' neg':''}">em ${esc(dLbl(c.data).slice(0,5))}${old?' (desatualizada)':''}${c.fonte?' · '+esc(c.fonte):''}</div>`}return h}
 function renderCot(){const c=S.config.cotacoes;
-  $('cotSt').textContent=c?.atualizadoEm?'Cotações buscadas em '+new Date(c.atualizadoEm).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'. Confira antes de decidir algo com base nelas.':(smp?'Ainda sem cotações. Toque em Atualizar cotações.':'');
+  $('cotSt').textContent=c?.atualizadoEm?'Cotações buscadas em '+new Date(c.atualizadoEm).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'. Confira antes de decidir algo com base nelas.':(smp||AVULSO?'Ainda sem cotações. Toque em Atualizar cotações.':'');
   $('cotSrc').innerHTML=(c?.fontes||[]).filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,6).map(u=>{let h=u;try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`}).join(' · ').replace(/^(.)/,'Fontes: $1');
   {const d=S.data,pv=ativos().filter(a=>a.classe===PREV),need=d?pv.filter(a=>valAt(a,d)==null&&lastAt(a,d)):[];$('pvRep').hidden=!need.length;if(need.length)$('pvRep').textContent='Replicar previdência em '+dLbl(d).slice(0,5)}
-  $('cotBtn').hidden=!smp&&!Object.keys(c?.itens||{}).length;$('provBusca').hidden=!smp;$('cvmBtn').hidden=!ativos().some(ehFundo);cotDifDraw()}
+  $('cotBtn').hidden=!smp&&!AVULSO&&!Object.keys(c?.itens||{}).length;$('provBusca').hidden=!smp;$('cvmBtn').hidden=!ativos().some(ehFundo);cotDifDraw()}
 $('pvRep').onclick=()=>{const d=S.data;if(!d)return;let n=0;grp=uid();
   for(const a of ativos().filter(a=>a.classe===PREV)){if(valAt(a,d)!=null)continue;const l=lastAt(a,d);if(!l)continue;const x=clone(a);x.serie=x.serie||{};x.serie[d]=l.v;write('ativos/'+a.id,x);n++;var src=l.d}
   grp=null;render();toast(n?`Previdência de ${dLbl(src)} copiada para ${dLbl(d)}. Use Desfazer para voltar.`:'A previdência já tem valor nessa data')};
@@ -1287,7 +1323,7 @@ $('cvmBtn').onclick=()=>{const p=$('cvmP');if(p.hidden)cvmPanel();else p.hidden=
 /*FIM-CVM-JS*/
 window.claude?.use?.('sample').then(s=>{smp=s||null;renderCot();rsBar();concBar()}).catch(()=>{});
 $('cotBtn').onclick=async()=>{const b=$('cotBtn'),dA=S.data,fim=m=>{const x=cotAplica(dA);render();toast(m+' '+x)};
-  if(!smp){fim('Usei as últimas cotações salvas.');return}
+  if(!smp){if(AVULSO){cotBrapi();return}fim('Usei as últimas cotações salvas.');return}
   const D=datas(),last=D[D.length-1];
   let tks=[...new Set(ativos().filter(a=>temCot(a)&&(cotNovo(a)||last&&Number(lastAt(a,last)?.v)>0)).map(a=>TKa(a)))];
   if(!tks.length)tks=[...new Set(ativos().filter(a=>temCot(a)).map(a=>TKa(a)))];
