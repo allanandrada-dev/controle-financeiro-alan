@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Controle financeiro</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#5f5f5f,#a3a3a3);--line:light-dark(#e4e4e4,#2a2a2a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+header{background:#b8f5d0;color:#0b0b0b;padding:56px 20px 48px}
+header>div,main{max-width:720px;margin:0 auto}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:23px;margin:36px 0 8px}
+p{margin:0 0 12px}
+.b{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 12px}
+.b a{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:999px;border:2px solid #0b0b0b;color:#0b0b0b;font-weight:600;text-decoration:none}
+.b a:first-child{background:#0b0b0b;color:#fff}
+a:focus-visible{outline:3px solid #0e8a55;outline-offset:3px}
+main{padding:0 20px 56px}
+li{margin-bottom:6px}
+.m{color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Controle financeiro</h1>
+<p>Fluxo de caixa, cartão, investimentos e imóvel em um só lugar. O app começa em branco e cada pessoa guarda os próprios dados.</p>
+<div class="b"><a href="app/controle-financeiro.html" download="controle-financeiro.html">Baixar o arquivo</a><a href="app/controle-financeiro.html">Usar no navegador</a></div>
+<p id="v"></p>
+</div></header>
+<main>
+<h2>O que mudou nesta versão</h2>
+<ul id="n"><li>Veja no menu ⋯ do app.</li></ul>
+<h2>Como atualizar o arquivo</h2>
+<ol>
+<li>No app que você já usa, abra o menu ⋯ e toque em <b>Baixar backup</b>.</li>
+<li>Baixe o arquivo novo nesta página.</li>
+<li>Coloque o novo no lugar do antigo, com o <b>mesmo nome</b> e na <b>mesma pasta</b>.</li>
+<li>Abra no <b>mesmo navegador</b>. Se os dados não aparecerem, use <b>Restaurar backup</b> no menu ⋯.</li>
+</ol>
+<h2>Usar no navegador</h2>
+<p>Abre sempre na versão mais nova, também no celular. Para trazer o que está no arquivo, baixe o backup lá e restaure aqui.</p>
+<h2>Seus dados</h2>
+<p>Ficam só no navegador do seu aparelho e não são enviados para esta página. Limpar os dados do navegador apaga tudo, então baixe um backup de vez em quando.</p>
+</main>
+<script>
+fetch('versao.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
+  document.getElementById('v').textContent='Versão '+j.v+', de '+j.data.split('-').reverse().join('/');
+  document.getElementById('n').replaceChildren(...j.itens.map(t=>{const l=document.createElement('li');l.textContent=t;return l}))}).catch(()=>{});
+</script>
+</body>
+</html>

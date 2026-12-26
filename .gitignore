@@ -1,0 +1,7 @@
+*.json
+!versao.json
+*.pdf
+*.xls
+*.xlsx
+*.csv
+*.zip
