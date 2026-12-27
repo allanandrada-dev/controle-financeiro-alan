@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Controle financeiro</title>
 <meta name="claude:search" content="App de controle financeiro pessoal (modelo em branco para compartilhar): painel de hoje, fluxo de caixa mensal, cartão de crédito, investimentos e financiamento de imóvel. Cada pessoa guarda os próprios dados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -661,6 +662,8 @@ main.wrap{padding-bottom:96px}
 #verH{margin:8px 0}#verH summary{cursor:pointer;padding:8px 0;color:var(--ink)}
 #verH h4{font-size:14px;margin:10px 0 4px;color:var(--ink)}#verH ul{margin:0;padding-left:18px}#verH li{margin:3px 0}
 /*FIM-VER-CSS*/
+#drvB{position:fixed;left:12px;right:12px;top:70px;z-index:7;max-width:620px;margin:0 auto;background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:14px;line-height:1.35;box-shadow:0 6px 18px #0003}
+#drvB[hidden]{display:none}#drvB>span:first-child{flex:1 1 220px}#drvB button{min-height:40px;padding:6px 14px}#drvSec a:not(.nvl){color:var(--ink)}#drvO select{max-width:100%}
 </style>
 </head>
 <body>
@@ -870,6 +873,7 @@ main.wrap{padding-bottom:96px}
 </main>
 <div id="mais" class="sheet" hidden><div class="card shc" role="dialog" aria-modal="true" aria-labelledby="maisT">
   <div class="shh"><h2 id="maisT">Mais opções</h2><button class="x" id="maisX" aria-label="Fechar">×</button></div>
+  <div class="shs" id="drvSec"><h3>Google Drive</h3><div id="drvC"></div></div>
   <div class="shs"><h3>Sobre esta versão</h3><!--VER--><div class="small" id="verBox"><b id="verN"></b><div id="verD"></div><div id="verC" class="bar" style="margin:8px 0" hidden><button id="verB">Verificar atualização</button><span id="verS" role="status"></span></div><details id="verH"><summary>O que mudou em cada versão</summary><div id="verL"></div></details></div><!--FIM-VER--><div class="small" id="v2info"></div></div>
   <div class="shs"><h3>Categorias</h3><div class="small">Veja as categorias em uso, crie, renomeie ou exclua. Ao excluir, você escolhe para qual outra vai o que estava nela.</div>
     <div class="bar" style="margin:8px 0 0"><button id="catBtn" aria-haspopup="dialog">Gerir categorias</button></div></div>
@@ -2410,11 +2414,11 @@ $('hoje').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(
   if(g==='fluxo'||g==='conc'){S.mes=compAtual();S.mAte=null;if(g==='conc')try{$('concBox').open=true}catch(x){}go('#fluxo');if(g==='conc')setTimeout(()=>$('concBox')?.scrollIntoView({block:'start'}),150);return}
   go('#'+g)});
 /* boas-vindas do modelo */
-function renderV2Note(){const loc=MD_MODE==='conta'?'na sua conta do Claude, visíveis só para você':MD_MODE==='local'?'só neste navegador, neste aparelho. Faça backups de vez em quando (menu Mais, Baixar backup)':'…';
+function renderV2Note(){const loc=MD_MODE==='conta'?'na sua conta do Claude, visíveis só para você':MD_MODE==='drive'?'no seu Google Drive, em um arquivo que só você vê':MD_MODE==='local'?'só neste navegador, neste aparelho. Faça backups de vez em quando (menu Mais, Baixar backup)':'…';
   $('v2info').textContent='Controle financeiro em branco. Seus dados ficam guardados '+loc+'. Quem mais abrir este app vê só os próprios dados, nunca os seus.';
-  const st=$('mdStore');if(st)st.textContent=MD_MODE==='local'?'Dados guardados neste navegador (localStorage). Limpar os dados do navegador apaga tudo: mantenha um backup.':MD_MODE==='conta'?'Dados guardados na sua conta do Claude, em uma área privada só sua.':'';
+  const st=$('mdStore');if(st)st.textContent=MD_MODE==='drive'?'Dados guardados no seu Google Drive, com uma cópia neste navegador para abrir rápido e funcionar sem internet. Em aparelho de outra pessoa, use Sair neste aparelho ao terminar.':MD_MODE==='local'?'Dados guardados neste navegador (localStorage). Limpar os dados do navegador apaga tudo: mantenha um backup.':MD_MODE==='conta'?'Dados guardados na sua conta do Claude, em uma área privada só sua.':'';
   let off=false;try{off=localStorage.getItem('mdBemVindo')==='ok'}catch(e){}const n=$('v2note');n.hidden=off||!MD_MODE;
-  n.innerHTML=`<span><b>Bem-vindo!</b> Para começar, vá em <b>Fluxo de caixa</b> e toque em <b>Novo mês</b>. Depois cadastre o cartão, os investimentos e o imóvel, se tiver. Seus dados ficam guardados ${esc(loc)}.</span><button id="v2ok">Entendi</button>`;
+  n.innerHTML=`<span><b>Bem-vindo!</b> Para começar, vá em <b>Fluxo de caixa</b> e toque em <b>Novo mês</b>. Depois cadastre o cartão, os investimentos e o imóvel, se tiver. Seus dados ficam guardados ${esc(loc)}.${MD_MODE==='local'&&DRV.ok?' Já usa o app em outro aparelho? No menu ⋯, entre com sua conta Google.':''}</span><button id="v2ok">Entendi</button>`;
   $('v2ok').onclick=()=>{n.hidden=true;try{localStorage.setItem('mdBemVindo','ok')}catch(e){}}}
 renderV2Note();
 /* textos de ajuda recolhidos atrás de um botão ? */
@@ -3390,7 +3394,7 @@ function renderConta(bk,k0,ev,ate){let c=$('fContaC');if(!c){c=document.createEl
 const svF=new Map(),svP=new Set();
 function svShow(){let b=$('svErr');if(!b){b=document.createElement('div');b.id='svErr';b.setAttribute('role','alert');b.innerHTML='<span></span><button type="button">Tentar de novo</button>';document.body.appendChild(b);b.querySelector('button').onclick=()=>{for(const[p,d]of[...svF]){svF.delete(p);write(p,d,true)}svShow();render()}}
   const f=svF.size,l=[...svP].some(x=>x.lento),B=b.querySelector('button');b.hidden=!f&&!l;B.hidden=!f;const t=f?`${f>1?f+' mudanças não foram salvas':'Uma mudança não foi salva'}. Não feche o app.`:'Ainda salvando. Espere antes de fechar o app.';if(!b.hidden&&b.firstChild.textContent!==t)b.firstChild.textContent=t;
-  if(!S.loaded.meses)return;const s=f?'Não consegui salvar a última mudança.':svP.size?'Salvando…':MD_MODE==='local'&&window.claude?.use?'Salvo só neste navegador, fora da sua conta.':'Tudo salvo automaticamente.';if($('sync').textContent!==s)$('sync').textContent=s}
+  if(!S.loaded.meses)return;if(MD_MODE==='drive'){DRV.ui();return}const s=f?'Não consegui salvar a última mudança.':svP.size?'Salvando…':MD_MODE==='local'&&window.claude?.use?'Salvo só neste navegador, fora da sua conta.':'Tudo salvo automaticamente.';if($('sync').textContent!==s)$('sync').textContent=s}
 function svGo(path,data,run){const o={};svF.delete(path);svP.add(o);const t=setTimeout(()=>{o.lento=true;svShow()},8000),fim=()=>{clearTimeout(t);svP.delete(o)};svShow();
   return run().then(()=>{fim();svShow()},e=>{fim();svF.set(path,data);svShow();toast(e?.code==='quota_exceeded'?'O espaço de dados do app está cheio':'Não consegui salvar essa mudança. Toque em Tentar de novo.')})}
 /* dados recebidos do banco não apagam da tela o que ainda não foi salvo */
@@ -3421,7 +3425,7 @@ for(const id of['orc','regras']){const c=$(id).querySelector('.card');for(const 
 
 /* Apagar todos os dados (menu ⋯) */
 {const ZK='controleFinanceiroModelo.dados',UIK=['saiAbertas','concAberta','planMin','mdBemVindo','v2aMais'];
-  const zrInfo=()=>{$('zrInfo').textContent=MD_MODE==='conta'?'Apaga todos os seus lançamentos, faturas, investimentos e configurações guardados na sua conta do Claude e deixa o app em branco, como no primeiro uso. Os dados de outras pessoas não são afetados.':'Apaga todos os lançamentos, faturas, investimentos e configurações guardados neste navegador, neste computador, e deixa o app em branco, como no primeiro uso.'};
+  const zrInfo=()=>{$('zrInfo').textContent=MD_MODE==='drive'?'Apaga todos os lançamentos, faturas, investimentos e configurações do seu Google Drive e, portanto, de todos os aparelhos em que você usa esta conta. O app fica em branco, como no primeiro uso.':MD_MODE==='conta'?'Apaga todos os seus lançamentos, faturas, investimentos e configurações guardados na sua conta do Claude e deixa o app em branco, como no primeiro uso. Os dados de outras pessoas não são afetados.':'Apaga todos os lançamentos, faturas, investimentos e configurações guardados neste navegador, neste computador, e deixa o app em branco, como no primeiro uso.'};
   $('zrBtn').onclick=()=>{zrInfo();const b=$('zrBox');b.hidden=false;
     b.innerHTML=`<div class="small" style="margin-bottom:8px"><b>Isso não pode ser desfeito</b>, nem pelo botão Desfazer. Se quiser guardar uma cópia, baixe um backup antes. Para confirmar, digite <b>APAGAR</b>.</div><div class="bar" style="margin:0"><button id="zrBkp">Baixar backup antes</button><input id="zrIn" autocomplete="off" placeholder="APAGAR" style="width:auto;flex:1 1 120px" aria-label="Digite APAGAR para confirmar"><button id="zrOk" class="pri" disabled>Apagar tudo</button><button id="zrNo">Cancelar</button></div>`;
     $('zrIn').addEventListener('input',e=>{$('zrOk').disabled=e.target.value.trim().toUpperCase()!=='APAGAR'});
@@ -3429,7 +3433,7 @@ for(const id of['orc','regras']){const c=$(id).querySelector('.card');for(const 
     $('zrBkp').onclick=()=>bkpSave();
     $('zrOk').onclick=async()=>{const ok=$('zrOk');ok.disabled=true;ok.textContent='Apagando…';
       try{
-        if(MD_MODE==='conta'){const P=[];for(const c of BCOLS)for(const id of Object.keys(S[c]||{}))P.push(db.doc(c+'/'+id).delete());await Promise.all(P)}
+        if(MD_MODE==='conta'||MD_MODE==='drive'){const P=[];for(const c of BCOLS)for(const id of Object.keys(S[c]||{}))P.push(db.doc(c+'/'+id).delete());await Promise.all(P);if(MD_MODE==='drive')await DRV.sinc()}
         else{try{localStorage.removeItem(ZK)}catch(e){}}
         try{for(const k of UIK)localStorage.removeItem(k)}catch(e){}
         undo.length=0;b.innerHTML='<div class="small"><b>Pronto, os dados foram apagados.</b> O app vai recomeçar em branco.</div>';
@@ -3437,7 +3441,7 @@ for(const id of['orc','regras']){const c=$(id).querySelector('.card');for(const 
       }catch(e){console.error(e);ok.textContent='Apagar tudo';ok.disabled=false;toast('Não consegui apagar tudo. Tente de novo.')}}};
 }
 /*VER-JS*/
-const VERSOES=[{"v":"1.5","data":"2026-12-26","itens":["O arquivo do computador avisa quando sai uma versão nova e leva à página de download. Só o número da versão é consultado: nenhum dado seu é enviado."]},{"v":"1.4","data":"2026-12-26","itens":["Se o app não conseguir abrir os dados da sua conta do Claude, ele avisa e pergunta o que fazer, em vez de passar a guardar só no navegador sem alerta.","Uma mudança que não foi salva continua na tela até você tentar de novo, mesmo quando chegam outros dados da conta."]},{"v":"1.3","data":"2026-12-25","itens":["Gráfico Rentabilidade x CDI, com o CDI diário do Banco Central. No arquivo do computador ele se atualiza sozinho; dentro do Claude, use Atualizar CDI.","O gráfico compara com o CDI os fundos de investimento, pelas cotas da CVM, e a previdência, pelo histórico em PDF. Ações e FIIs ainda ficam fora."]},{"v":"1.2","data":"2026-12-25","itens":["Cotas de fundos de investimento: baixe o arquivo gratuito da CVM pelo link, envie no app e ele calcula o valor de cada fundo pelo CNPJ e pela quantidade de cotas.","Fundos cadastrados só com a quantidade de cotas, sem valor, também entram em Atualizar cotações."]},{"v":"1.1","data":"2026-12-25","itens":["Número da versão, data e histórico do que mudou no menu ⋯, com aviso ao abrir uma versão diferente da última usada.","No arquivo do computador, dá para ver, trocar ou apagar a chave da brapi quando quiser.","Atualizar cotações avisa quando a cotação mudaria muito o valor do ativo, com botão para aplicar."]},{"v":"1.0","data":"2026-12-25","itens":["Primeira versão para compartilhar, em branco: fluxo de caixa, cartão, investimentos, imóvel e orçamento.","Fatura do cartão em PDF, inclusive com senha.","Criar, renomear e excluir categorias, e escolher a categoria na conciliação.","Botão para adicionar ao fluxo todos os lançamentos do extrato que faltam.","Fatura, fluxo e resumo seguem a data de corte escolhida.","Cotações para ações e FIIs, com qualquer nome de classe.","Opção de apagar todos os dados."]}];
+const VERSOES=[{"v":"1.6","data":"2026-12-27","itens":["Google Drive, opcional: na página da internet, entre com sua conta Google e veja os mesmos dados no celular e no computador. Eles ficam em um arquivo no seu próprio Drive. Quem não entrar continua guardando só no navegador.","Se você mudar coisas em dois aparelhos, o app junta as mudanças e só pergunta quando as duas mexeram no mesmo ponto."]},{"v":"1.5","data":"2026-12-26","itens":["O arquivo do computador avisa quando sai uma versão nova e leva à página de download. Só o número da versão é consultado: nenhum dado seu é enviado."]},{"v":"1.4","data":"2026-12-26","itens":["Se o app não conseguir abrir os dados da sua conta do Claude, ele avisa e pergunta o que fazer, em vez de passar a guardar só no navegador sem alerta.","Uma mudança que não foi salva continua na tela até você tentar de novo, mesmo quando chegam outros dados da conta."]},{"v":"1.3","data":"2026-12-25","itens":["Gráfico Rentabilidade x CDI, com o CDI diário do Banco Central. No arquivo do computador ele se atualiza sozinho; dentro do Claude, use Atualizar CDI.","O gráfico compara com o CDI os fundos de investimento, pelas cotas da CVM, e a previdência, pelo histórico em PDF. Ações e FIIs ainda ficam fora."]},{"v":"1.2","data":"2026-12-25","itens":["Cotas de fundos de investimento: baixe o arquivo gratuito da CVM pelo link, envie no app e ele calcula o valor de cada fundo pelo CNPJ e pela quantidade de cotas.","Fundos cadastrados só com a quantidade de cotas, sem valor, também entram em Atualizar cotações."]},{"v":"1.1","data":"2026-12-25","itens":["Número da versão, data e histórico do que mudou no menu ⋯, com aviso ao abrir uma versão diferente da última usada.","No arquivo do computador, dá para ver, trocar ou apagar a chave da brapi quando quiser.","Atualizar cotações avisa quando a cotação mudaria muito o valor do ativo, com botão para aplicar."]},{"v":"1.0","data":"2026-12-25","itens":["Primeira versão para compartilhar, em branco: fluxo de caixa, cartão, investimentos, imóvel e orçamento.","Fatura do cartão em PDF, inclusive com senha.","Criar, renomear e excluir categorias, e escolher a categoria na conciliação.","Botão para adicionar ao fluxo todos os lançamentos do extrato que faltam.","Fatura, fluxo e resumo seguem a data de corte escolhida.","Cotações para ações e FIIs, com qualquer nome de classe.","Opção de apagar todos os dados."]}];
 {const VK='controleFinanceiroModelo.versao',at=VERSOES[0],dt=d=>d.split('-').reverse().join('/'),
   cmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);return x[0]-y[0]||(x[1]||0)-(y[1]||0)},
   arq=!window.claude?.use;
@@ -3456,7 +3460,7 @@ const VERSOES=[{"v":"1.5","data":"2026-12-26","itens":["O arquivo do computador 
     if(c>0)$('verVer').onclick=()=>{n.hidden=true;grava();$('verH').open=true;$('maisBtn').click()}}
 }
 /* Versão nova: fora do Claude, consulta só o versao.json da página de download. Nada do usuário é enviado; sem internet, não mostra nada */
-const SITE='https://allanandrada-dev.github.io/controle-financeiro-alan/';
+var SITE='https://allanandrada-dev.github.io/controle-financeiro-alan/';
 if(!window.claude?.use){const K='controleFinanceiroModelo.versaoVista',arqv=location.protocol==='file:',pt=v=>String(v).split('.').map(Number),
   maior=(a,b)=>{const x=pt(a),y=pt(b);return (x[0]-y[0]||(x[1]||0)-(y[1]||0))>0},st=t=>{$('verS').textContent=t};
   const ver=async manual=>{let j=null;if(manual)st('Verificando…');
@@ -3483,7 +3487,7 @@ const LSDB=(()=>{const K='controleFinanceiroModelo.dados';let st={};try{st=JSON.
   addEventListener('storage',e=>{if(e.key!==K)return;try{st=JSON.parse(e.newValue||'{}')||{}}catch(x){st={}}Object.keys(subs).forEach(fire)});
   const sp=p=>{const i=p.indexOf('/');return [p.slice(0,i),p.slice(i+1)]};
   return {doc(p){const [c,id]=sp(p);return {async set(d){(st[c]=st[c]||{})[id]=JSON.parse(JSON.stringify(d));save();fire(c)},async delete(){if(st[c])delete st[c][id];save();fire(c)}}},
-    collection(c){return {onSnapshot(f){(subs[c]=subs[c]||[]).push(f);setTimeout(()=>f(snapOf(c)),0);return()=>{}}}}}})();
+    collection(c){return {onSnapshot(f){(subs[c]=subs[c]||[]).push(f);setTimeout(()=>f(snapOf(c)),0);return()=>{}}}},tudo:()=>JSON.parse(JSON.stringify(st))}})();
 const startDb=d=>{db=d;
   const sub=(c,key)=>db.collection(c).onSnapshot(snap=>{
     const o={};snap.docs.forEach(x=>{if(x.exists)o[x.id]=x.data()});svSobre(c,o);
@@ -3491,6 +3495,148 @@ const startDb=d=>{db=d;
   },fail);
   sub('meses','meses');sub('config','config');sub('ativos','ativos');sub('cartao','cartao');sub('faturas','faturas');sub('extratos','extratos');
   renderV2Note()};
+/*DRIVE-JS*/
+/* ---------- Dados no Google Drive de cada pessoa (opcional, só na página da internet) ----------
+   Um arquivo só, criado pelo app no Drive de quem entrou. Permissão drive.file: o app só alcança arquivos que ele mesmo criou.
+   Neste aparelho fica uma cópia: base (última versão lida do Drive) + ops (mudanças ainda não enviadas, {caminho: dado|null}).
+   Toda mudança entra em ops antes de ir para a internet, então fechar a página, ficar sem rede ou o login vencer não perde nada. */
+const GID='153838023775-c6kqc4p1duhl0du11899fd7efj4jt535.apps.googleusercontent.com';/* ID do cliente OAuth (Google Cloud, tipo Aplicativo da Web). Não é senha */
+const DRV=(()=>{
+  const K='controleFinanceiroModelo.drive',KO='controleFinanceiroModelo.onde',KT='cfDriveToken',NOME='controle-financeiro-dados.json',API='https://www.googleapis.com/drive/v3/files',ESC='https://www.googleapis.com/auth/drive.file';
+  const web=!window.claude?.use&&location.protocol==='https:',ok=web&&!!GID,ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+  const ativo=ok&&ls(KO)==='drive',cp=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x)),est=x=>x&&typeof x==='object'?Array.isArray(x)?'['+x.map(est).join()+']':'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+est(x[k])).join()+'}':JSON.stringify(x??null),eq=(a,b)=>est(a)===est(b);
+  let st=null,estado='ini',msg='',fechou=false;const subs={};
+  const le=()=>{try{const x=JSON.parse(localStorage.getItem(K)||'null');if(x)st=x}catch(e){}st=st||{};st.base=st.base||{};st.ops=st.ops||{};return st};
+  const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){const x=new Error('cheio');x.code='quota_exceeded';throw x}};
+  const sp=p=>{const i=p.indexOf('/');return[p.slice(0,i),p.slice(i+1)]},get=(o,p)=>{const[c,i]=sp(p);return o?.[c]?.[i]},por=(o,p,d)=>{const[c,i]=sp(p);if(d==null){if(o[c])delete o[c][i]}else(o[c]=o[c]||{})[i]=d};
+  const vista=()=>{const o={};for(const c of BCOLS)o[c]={...(st.base[c]||{})};for(const[p,d]of Object.entries(st.ops))por(o,p,d);return o};
+  const pend=()=>Object.keys(st?.ops||{}).length;
+  const snapOf=(c,V)=>({docs:Object.entries((V||vista())[c]||{}).map(([id,d])=>({id,exists:true,data:()=>cp(d)})),metadata:{fromCache:false}});
+  const fire=c=>{const V=vista();for(const k of c?[c]:Object.keys(subs))for(const f of subs[k]||[])try{f(snapOf(k,V))}catch(e){console.error(e)}};
+  const poe=(p,d)=>{le();const antes=st.ops[p],tinha=p in st.ops;if(eq(d,get(st.base,p))&&!st.forca)delete st.ops[p];else st.ops[p]=cp(d);
+    try{guarda()}catch(e){if(tinha)st.ops[p]=antes;else delete st.ops[p];throw e}fire(sp(p)[0]);agenda()};
+  const banco={doc:p=>({async set(d){poe(p,d)},async delete(){poe(p,null)}}),collection:c=>({onSnapshot(f){(subs[c]=subs[c]||[]).push(f);setTimeout(()=>f(snapOf(c)),0);return()=>{}}})};
+
+  /* ----- login: a biblioteca do Google só é carregada para quem usa o Drive ----- */
+  let tok=null,lib=null,cli=null;try{const x=JSON.parse(sessionStorage.getItem(KT)||'null');if(x?.exp>Date.now())tok=x}catch(e){}
+  const temTok=()=>!!tok&&tok.exp>Date.now(),largaTok=()=>{tok=null;try{sessionStorage.removeItem(KT)}catch(e){}};
+  const carrega=()=>lib||(lib=new Promise((r,x)=>{if(window.google?.accounts?.oauth2)return r();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>r();s.onerror=()=>{lib=null;s.remove();x(new Error('rede'))};document.head.append(s)}));
+  const erro=(c,m)=>Object.assign(new Error(m||c),{code:c});
+  /* chamar direto do toque: o navegador só abre a janela do Google assim. Sem a biblioteca pronta, pede outro toque */
+  function entra(hint){return new Promise((r,x)=>{if(!window.google?.accounts?.oauth2){carrega().then(()=>x(erro('denovo','Pronto. Toque em Entrar mais uma vez.')),()=>x(erro('rede','Não consegui falar com o Google. Confira a internet.')));return}
+    cli=google.accounts.oauth2.initTokenClient({client_id:GID,scope:ESC,callback:t=>{if(t.error||!t.access_token)return x(erro('login',t.error==='access_denied'?'Você não autorizou o acesso. Nada mudou.':'O Google não concluiu o login. Tente de novo.'));
+        if(!String(t.scope||'').split(' ').includes(ESC))return x(erro('login','Falta marcar a permissão do Google Drive na tela do Google. Entre de novo e marque.'));
+        tok={t:t.access_token,exp:Date.now()+(Number(t.expires_in)||3600)*1000-60000};try{sessionStorage.setItem(KT,JSON.stringify(tok))}catch(e){}r()},
+      error_callback:e=>x(erro('login',e?.type==='popup_failed_to_open'?'O navegador bloqueou a janela do Google. Libere pop-ups para esta página e tente de novo.':'A janela do Google foi fechada antes de concluir.'))});
+    cli.requestAccessToken(hint?{login_hint:hint,prompt:''}:{prompt:'select_account'})})}
+  async function http(url,o={}){if(!temTok())throw erro('login');let r;try{r=await fetch(url,{...o,cache:'no-store',headers:{...(o.headers||{}),Authorization:'Bearer '+tok.t},signal:AbortSignal.timeout?.(45000)})}catch(e){throw erro('rede')}
+    if(r.ok)return r;let j=null;try{j=await r.json()}catch(e){}const m=j?.error?.errors?.[0]?.reason||'';
+    if(r.status===401){largaTok();throw erro('login')}if(r.status===404)throw erro('sumiu');if(/storageQuota/i.test(m))throw erro('cheio');if(r.status===429||r.status>=500||/rateLimit/i.test(m))throw erro('rede');
+    if(/insufficient/i.test(m)){largaTok();throw erro('login')}throw erro('api',m||String(r.status))}
+  const quem=async()=>{const u=(await(await http('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,permissionId)')).json()).user;return{id:u.permissionId,email:u.emailAddress}};
+
+  /* ----- arquivo ----- */
+  const acha=async()=>((await(await http(API+'?'+new URLSearchParams({q:"appProperties has { key='app' and value='controle-financeiro' } and trashed=false",orderBy:'createdTime',pageSize:'10',fields:'files(id,headRevisionId,createdTime)'}))).json()).files||[]);
+  const corpo=V=>JSON.stringify({app:'controle-financeiro',versao:1,criadoEm:new Date().toISOString(),dados:V});
+  const cria=async V=>{const b='cf'+Math.random().toString(36).slice(2)+Date.now(),m={name:NOME,mimeType:'application/json',description:'Dados do app Controle financeiro. Não edite nem apague: o app lê e grava aqui.',appProperties:{app:'controle-financeiro'}};
+    return(await http('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,headRevisionId',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(m)}\r\n--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${corpo(V)}\r\n--${b}--`})).json()};
+  const envia=async(id,V)=>(await http(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(id)}?uploadType=media&fields=id,headRevisionId`,{method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:corpo(V)})).json();
+  /* lê uma versão exata do arquivo. Se não for deste app, para tudo: nunca grava por cima do que não entende */
+  const baixa=async(id,rev)=>{let j;const r=await http(`${API}/${encodeURIComponent(id)}/revisions/${encodeURIComponent(rev)}?alt=media`);try{j=await r.json()}catch(e){throw erro('invalido')}
+    if(j?.app!=='controle-financeiro'||!j.dados||typeof j.dados!=='object')throw erro('invalido');const o={};for(const c of BCOLS){o[c]={};for(const[k,v]of Object.entries(j.dados[c]||{}))if(bkpOk(k)&&v&&typeof v==='object')o[c][k]=v}return o};
+
+  /* ----- juntar mudanças de dois aparelhos ----- */
+  const CF={};/* marca de conflito */
+  const idx=L=>{const m=new Map();for(const x of L){if(!x||typeof x!=='object'||x.id==null||m.has(x.id))return null;m.set(x.id,x)}return m};
+  function junta3(b,m,r){if(eq(m,r)||eq(r,b))return m;if(eq(m,b))return r;const ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
+    if(ob(m)&&ob(r)){const o={},B=ob(b)?b:{};for(const k of new Set([...Object.keys(r),...Object.keys(m)])){const v=junta3(B[k],m[k],r[k]);if(v===CF)return CF;if(v!==undefined)o[k]=v}return o}
+    if(Array.isArray(m)&&Array.isArray(r)){const M=idx(m),R=idx(r),B=idx(Array.isArray(b)?b:[]);if(!M||!R||!B)return CF;const o=[];
+      for(const x of[...r,...m.filter(x=>!R.has(x.id))]){const v=junta3(B.get(x.id),M.get(x.id),R.get(x.id));if(v===CF)return CF;if(v!==undefined)o.push(v)}return o}
+    return CF}
+  const AUTO={'config/backup':'em','config/cotacoes':'atualizadoEm'};
+  /* st.base passa a ser N; ops é refeito sobre N. O que mudou dos dois lados e não dá para juntar vai para st.conf */
+  function refaz(N){const conf={};for(const[p,m]of Object.entries(st.ops)){const b=get(st.base,p)??null,r=get(N,p)??null,t=AUTO[p];
+      let v=t&&m&&r?(String(m[t]||'')>=String(r[t]||'')?m:r):junta3(b,m,r);if(v===CF){conf[p]=1;v=m}
+      if(eq(v,r))delete st.ops[p];else st.ops[p]=v}
+    st.base=N;for(const p of Object.keys(st.conf||{}))if(p in st.ops)conf[p]=1;if(Object.keys(conf).length)st.conf=conf;else delete st.conf}
+
+  /* ----- sincronizar ----- */
+  let tm=0,indo=null,outra=false,falhas=0;
+  const agenda=(ms=1500)=>{clearTimeout(tm);tm=setTimeout(()=>sinc(),ms);if(estado==='ok'&&pend())muda('indo');else ui()};
+  const muda=(e,m='')=>{estado=e;msg=m;ui()};
+  async function passo(){le();
+    if(!st.fid){const F=await acha();if(F.length){st.fid=F[0].id;st.rev=null}
+      else{const V=vista(),ops=cp(st.ops),n=await cria(V);const G=await acha();
+        /* dois aparelhos criaram ao mesmo tempo: vale o mais antigo; o deste vai para a lixeira */
+        if(G.length&&G[0].id!==n.id&&G.some(x=>x.id===n.id)){await http(`${API}/${encodeURIComponent(n.id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'});le();st.fid=G[0].id;st.rev=null}
+        else{le();st.fid=n.id;st.rev=n.headRevisionId;st.base=V;for(const p in ops)if(p in st.ops&&eq(st.ops[p],ops[p]))delete st.ops[p]}}
+      guarda()}
+    for(let volta=0;volta<6;volta++){
+      const m=await(await http(`${API}/${encodeURIComponent(st.fid)}?fields=trashed,headRevisionId`)).json();if(m.trashed)throw erro('sumiu');
+      if(m.headRevisionId!==st.rev){const N=await baixa(st.fid,m.headRevisionId);le();refaz(N);st.rev=m.headRevisionId;guarda();fire()}
+      if(st.conf)throw erro('conflito');
+      if(!pend()&&!st.forca)break;
+      const V=vista(),ops=cp(st.ops),antes=st.rev,b0=cp(st.base),n=await envia(st.fid,V);
+      le();st.rev=n.headRevisionId;st.base=V;delete st.forca;for(const p in ops)if(p in st.ops&&eq(st.ops[p],ops[p]))delete st.ops[p];guarda();
+      /* o Drive não recusa gravação por cima: confere se outro aparelho gravou entre a leitura e o envio, e traz de volta o que ele mudou */
+      const L=((await(await http(`${API}/${encodeURIComponent(st.fid)}/revisions?pageSize=1000&fields=revisions(id,modifiedTime)`)).json()).revisions||[]),i=L.findIndex(x=>x.id===n.headRevisionId),ant=i>0?L[i-1].id:null;
+      if(ant&&antes&&ant!==antes){const X=await baixa(st.fid,ant);le();const mais=cp(st.ops);st.base=b0;st.ops={...ops,...mais};refaz(X);st.forca=true;guarda();fire()}}
+    if(st.mov){delete st.mov;guarda();ls('controleFinanceiroModelo.dados',null)}}
+  function sinc(){if(!ativo)return Promise.resolve();clearTimeout(tm);if(indo){outra=true;return indo}
+    if(!temTok()){muda('login');return Promise.resolve()}
+    if(estado!=='ok'||pend())muda('indo');
+    indo=(navigator.locks?navigator.locks.request('cfDrive',passo):passo()).then(()=>{falhas=0;muda('ok')},e=>{const c=e?.code||'api';if(c==='api')console.error(e);
+      if(c==='rede'||c==='api'){falhas++;tm=setTimeout(()=>sinc(),Math.min(300000,5000*2**falhas))}muda(c,c==='api'?String(e?.message||''):'')}).finally(()=>{indo=null;if(outra){outra=false;agenda(300)}});
+    return indo}
+
+  /* ----- tela ----- */
+  const TX={ini:'Abrindo seus dados…',indo:'Enviando ao Google Drive…',ok:'Tudo salvo no seu Google Drive.',login:'Falta entrar no Google para sincronizar.',rede:'Sem contato com o Google Drive. Tento de novo sozinho.',cheio:'Seu Google Drive está cheio. Libere espaço para enviar.',sumiu:'O arquivo de dados não está mais no seu Google Drive.',invalido:'O arquivo de dados no Drive foi alterado por fora e não dá para ler.',conflito:'A mesma informação mudou em dois aparelhos.',api:'O Google Drive recusou o envio.'};
+  const NC={backup:'data do último backup',cotacoes:'cotações',cartao:'regras e faturas do cartão',categorias:'categorias',conc:'conciliação',orcamento:'orçamento',proventos:'proventos',apto:'financiamento do imóvel',cdi:'CDI',cotasFundos:'cotas de fundos',r50:'regra 50/30/20'};
+  const rot=p=>{const[c,i]=sp(p);try{return c==='meses'?'Fluxo de '+mLbl(i):c==='faturas'?'Fatura de '+mLbl(i):c==='extratos'?'Extrato '+i:c==='ativos'?'Investimento '+(S.ativos[i]?.nome||i):c==='cartao'?'Compromisso '+(S.cartao[i]?.nome||i):'Configuração: '+(NC[i]||i)}catch(e){return p}};
+  const resumo=(p,d)=>{if(d==null)return'apagado';const c=sp(p)[0];if(c==='meses')return`${(d.entradas||[]).length} entradas (${fm(sum(d.entradas))}) e ${(d.saidas||[]).length} saídas (${fm(sum(d.saidas))})`;if(c==='faturas')return`${(d.itens||[]).length} lançamentos, ${fm(sum(d.itens))}`;return'valor diferente'};
+  const texto=()=>TX[estado]+(pend()&&!['ok','indo','ini'].includes(estado)?` ${pend()>1?pend()+' mudanças estão guardadas':'1 mudança está guardada'} só neste aparelho.`:'');
+  function ui(){if(!ativo)return;const s=$('sync'),t=svF.size?'Não consegui salvar a última mudança.':texto();if(s.textContent!==t)s.textContent=t;
+    let b=$('drvB');if(!b){b=document.createElement('div');b.id='drvB';b.setAttribute('role','status');document.body.append(b)}
+    const ver=['login','cheio','sumiu','invalido','conflito','api'].includes(estado)&&!(fechou&&estado==='login'&&!pend());
+    const h=ver?`<span>${esc(texto())}</span><span class="bar" style="margin:0">${{login:'<button class="pri" data-dv="entra">Entrar</button>',conflito:'<button class="pri" data-dv="conf">Resolver</button>',sumiu:'<button class="pri" data-dv="recria">Criar de novo</button><button data-dv="bkp">Baixar backup</button>',invalido:'<button data-dv="bkp">Baixar backup</button><button data-dv="tenta">Tentar de novo</button>'}[estado]||'<button data-dv="tenta">Tentar de novo</button>'}${estado==='login'?'<button data-dv="x" aria-label="Agora não">Agora não</button>':''}</span>`:'';
+    if(b._h!==h){b.innerHTML=h;b._h=h}b.hidden=!ver;painel()}
+  function painel(){const p=$('drvSec');if(!p)return;let h;
+    if(window.claude?.use){p.hidden=true;return}
+    if(!web)h=`<div class="small">Para ver os mesmos dados no celular e no computador, use o app pela página da internet e entre com sua conta Google. No arquivo, os dados ficam só neste navegador. Para levar o que já lançou, baixe um backup aqui e restaure lá.</div><div class="bar" style="margin:8px 0 0"><a class="nvl" href="${SITE}app/controle-financeiro.html" target="_blank" rel="noopener noreferrer">Abrir a página</a></div>`;
+    else if(!GID)h='<div class="small">Em preparação: o login do Google ainda não foi ligado nesta página. Por enquanto, os dados ficam só neste navegador.</div>';
+    else if(!ativo)h=`<div class="small">Opcional. Seus dados passam a ficar em um arquivo no <b>seu</b> Google Drive e aparecem em qualquer aparelho em que você entrar. O app só alcança o arquivo que ele cria, nada mais do seu Drive. Quem fez o app não vê seus dados. <a href="${SITE}privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a></div><div class="bar" style="margin:8px 0 0"><button class="pri" data-dv="liga">Entrar com Google</button></div><div class="small" id="drvM" role="status">${esc(msg)}</div>`;
+    else h=`<div class="small"><b>${esc(st?.u?.email||'Conta Google')}</b><br>${esc(texto())}<br>Arquivo no seu Drive: ${NOME}. Não edite nem apague.</div><div class="bar" style="margin:8px 0 0">${temTok()?'<button data-dv="tenta">Sincronizar agora</button>':'<button class="pri" data-dv="entra">Entrar</button>'}<button data-dv="sai">Sair neste aparelho</button></div>`;
+    const c=$('drvC');if(c._h!==h){c.innerHTML=h;c._h=h}}
+  function perguntaConf(){le();if(!st.conf)return;let o=$('drvO');if(!o){o=document.createElement('div');o.id='drvO';o.className='aed-ov';document.body.append(o)}const P=Object.keys(st.conf);
+    o.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="drvOT"><h2 id="drvOT">Qual versão manter?</h2><div class="small" style="margin-bottom:10px">Estas informações mudaram neste aparelho e em outro, no mesmo ponto. O resto já foi juntado. Escolha uma para cada item; a outra é descartada.</div>${P.map((p,i)=>`<label class="aed-f"><span>${esc(rot(p))}</span><select data-cfi="${i}"><option value="">Escolha…</option><option value="m">Deste aparelho: ${esc(resumo(p,st.ops[p]))}</option><option value="r">Do outro aparelho: ${esc(resumo(p,get(st.base,p)))}</option></select></label>`).join('')}<div class="bar" style="margin:14px 0 0"><button data-dv="bkp">Baixar backup deste aparelho</button><button class="pri" id="drvOk" disabled>Aplicar</button><button data-dv="fechaC">Depois</button></div></div>`;o.hidden=false;
+    const S1=[...o.querySelectorAll('select')];o.onchange=()=>{$('drvOk').disabled=S1.some(x=>!x.value)};S1[0].focus();
+    $('drvOk').onclick=()=>{le();P.forEach((p,i)=>{if(S1[i].value==='r'){delete st.ops[p];st.forca=true}});delete st.conf;guarda();o.hidden=true;fire();sinc()}}
+  async function liga(){const d=t=>{msg=t;painel()};try{d('Abrindo o login do Google…');await entra();d('Procurando seus dados no Drive…');
+      const u=await quem(),F=await acha(),L=LSDB.tudo(),tem=Object.values(L).some(c=>Object.keys(c||{}).length),n={u,base:{},ops:{},fid:null,rev:null};
+      if(F.length){n.base=await baixa(F[0].id,F[0].headRevisionId);n.fid=F[0].id;n.rev=F[0].headRevisionId;
+        if(tem&&Object.values(n.base).some(c=>Object.keys(c).length)){const c=$('drvC');c._h='';c.innerHTML='<div class="small"><b>Já existem dados no seu Google Drive.</b> Ao continuar, o app mostra os do Drive. Os deste navegador não são apagados nem enviados: voltam a aparecer se você sair do Google aqui. Para juntar os dois, baixe um backup agora, continue e use Restaurar backup, opção Mesclar.</div><div class="bar" style="margin:8px 0 0"><button data-dv="bkp">Baixar backup</button><button class="pri" id="drvSim">Usar os do Drive</button><button id="drvNao">Cancelar</button></div>';
+          if(!await new Promise(r=>{$('drvSim').onclick=()=>r(true);$('drvNao').onclick=()=>r(false)})){largaTok();d('');return}}
+        else if(tem)n.levar=1}
+      if(tem&&(!F.length||n.levar)){delete n.levar;for(const c of BCOLS)for(const[k,v]of Object.entries(L[c]||{}))n.ops[c+'/'+k]=v;n.mov=true}
+      st=n;guarda();localStorage.setItem(KO,'drive');location.reload()}
+    catch(e){if(e?.code==='quota_exceeded'||e?.name==='QuotaExceededError'){ls(K,null);ls(KO,null)}d({rede:'Não consegui falar com o Google Drive. Confira a internet e tente de novo.',invalido:'O arquivo de dados no seu Drive foi alterado por fora e não dá para ler.',quota_exceeded:'Falta espaço neste navegador.'}[e?.code]||(e?.code==='login'||e?.code==='denovo'?e.message:'')||'Não consegui concluir. Tente de novo.');if(!['login','denovo','rede'].includes(e?.code))console.error(e)}}
+  async function reentra(){try{await entra(st?.u?.email);const u=await quem();le();if(st.u?.id&&u.id!==st.u.id){
+        if(pend()){largaTok();toast(`Este aparelho tem mudanças não enviadas de ${st.u.email}. Entre com essa conta.`);muda('login');return}
+        st={u,base:{},ops:{},fid:null,rev:null};guarda();location.reload();return}
+      st.u=u;guarda();await sinc()}catch(e){toast(e?.message&&e.code!=='rede'?e.message:'Não consegui falar com o Google. Confira a internet.');if(!indo)muda('login')}}
+  let saiT=0;
+  addEventListener('click',async e=>{const b=e.target.closest?.('[data-dv]');if(!b)return;const a=b.dataset.dv;
+    if(a==='liga')liga();else if(a==='entra')reentra();else if(a==='x'){fechou=true;ui()}else if(a==='tenta')sinc();else if(a==='bkp')bkpSave();else if(a==='conf')perguntaConf();else if(a==='fechaC')$('drvO').hidden=true;
+    else if(a==='recria'){le();const V=vista();st.base={};st.ops={};for(const c of BCOLS)for(const[k,v]of Object.entries(V[c]))st.ops[c+'/'+k]=v;st.fid=null;st.rev=null;delete st.conf;delete st.forca;guarda();sinc()}
+    else if(a==='sai'){if(Date.now()-saiT>6000){if(pend()&&temTok())await sinc();le();saiT=Date.now();toast(pend()?`Atenção: ${pend()} ${pend()>1?'mudanças ainda não foram enviadas e serão perdidas':'mudança ainda não foi enviada e será perdida'}. Baixe um backup ou toque de novo em Sair para confirmar.`:'Toque de novo em Sair para confirmar. Seus dados continuam no seu Google Drive.');return}
+      clearTimeout(tm);largaTok();ls(K,null);ls(KO,null);location.reload()}});
+  addEventListener('storage',e=>{if(e.key===K&&ativo&&e.newValue){le();fire();ui()}else if((e.key===KO||e.key===K)&&ativo&&!e.newValue)location.reload()});
+  function inicia(){le();MD_MODE='drive';startDb(banco);carrega().catch(()=>{});sinc();
+    addEventListener('online',()=>sinc());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(temTok()||estado!=='login')sinc();else ui()}});
+    setInterval(()=>{if(document.visibilityState==='visible'&&!['conflito','sumiu','invalido'].includes(estado)&&(temTok()||estado!=='login'))sinc()},60000)}
+  $('maisBtn').addEventListener('click',()=>{painel();if(ok)carrega().catch(()=>{})});
+  return{ok,ativo,inicia,ui,painel,sinc,pend,texto,email:()=>st?.u?.email||''}})();
+/*FIM-DRIVE-JS*/
 const useLocal=()=>{MD_MODE='local';startDb(LSDB)};
 /* dentro do Claude, sem acesso à conta: nunca troca de lugar sozinho, para os dados não ficarem divididos. A pessoa escolhe; se a conta responder antes da escolha, o aviso some */
 const perguntaOnde=()=>{if(MD_MODE)return;clearTimeout(timer);$('sync').textContent='Não consegui abrir os dados da sua conta.';const n=$('ondeAv');
@@ -3506,7 +3652,8 @@ if(window.claude?.use){let fb=setTimeout(perguntaOnde,15000);
     if(MD_MODE)return;clearTimeout(fb);$('ondeAv').hidden=true;MD_MODE='conta';
     startDb({doc:p=>d.doc(P+p),collection:c=>d.collection(P+c)});
   }).catch(()=>{clearTimeout(fb);perguntaOnde()});
-}else useLocal();
+}else if(DRV.ativo)DRV.inicia();else useLocal();
+DRV.painel();
 const logoIcon=()=>new Promise(r=>{const im=document.querySelector('.logo'),go=()=>{try{const s=256,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');x.beginPath();x.roundRect?x.roundRect(0,0,s,s,56):x.rect(0,0,s,s);x.clip();x.fillStyle='#f5f5f4';x.fillRect(0,0,s,s);x.imageSmoothingQuality='high';x.drawImage(im,0,0,s,s);r(c.toDataURL('image/png'))}catch(e){r(null)}};if(!im)return r(null);im.complete?go():im.addEventListener('load',go,{once:true})});
 {const src=document.querySelector('.logo')?.src;if(src)for(const rel of['icon','apple-touch-icon']){const l=document.createElement('link');l.rel=rel;l.type='image/png';l.href=src;document.head.appendChild(l)}}
 window.claude?.use?.('desktop').then(async dk=>{if(dk?.app?.dock?.setIcon){const u=await logoIcon();if(u)dk.app.dock.setIcon(u).catch(()=>{})}if(!dk||dk.fs||!dk.install)return;let st=null;try{st=await dk.install.state()}catch(e){}const b=$('inst');

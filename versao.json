@@ -1,7 +1,8 @@
 {
-  "v": "1.5",
-  "data": "2026-12-26",
+  "v": "1.6",
+  "data": "2026-12-27",
   "itens": [
-    "O arquivo do computador avisa quando sai uma versão nova e leva à página de download. Só o número da versão é consultado: nenhum dado seu é enviado."
+    "Google Drive, opcional: na página da internet, entre com sua conta Google e veja os mesmos dados no celular e no computador. Eles ficam em um arquivo no seu próprio Drive. Quem não entrar continua guardando só no navegador.",
+    "Se você mudar coisas em dois aparelhos, o app junta as mudanças e só pergunta quando as duas mexeram no mesmo ponto."
   ]
 }
