@@ -3500,7 +3500,7 @@ const startDb=d=>{db=d;
    Um arquivo só, criado pelo app no Drive de quem entrou. Permissão drive.file: o app só alcança arquivos que ele mesmo criou.
    Neste aparelho fica uma cópia: base (última versão lida do Drive) + ops (mudanças ainda não enviadas, {caminho: dado|null}).
    Toda mudança entra em ops antes de ir para a internet, então fechar a página, ficar sem rede ou o login vencer não perde nada. */
-const GID='';/* ID do cliente OAuth (Google Cloud, tipo Aplicativo da Web). Não é senha */
+const GID='153838023775-c6kqc4p1duhl0du11899fd7efj4jt535.apps.googleusercontent.com';/* ID do cliente OAuth (Google Cloud, tipo Aplicativo da Web). Não é senha */
 const DRV=(()=>{
   const K='controleFinanceiroTeste.drive',KO='controleFinanceiroTeste.onde',KT='cfDriveTokenTeste',NOME='controle-financeiro-TESTE.json',API='https://www.googleapis.com/drive/v3/files',ESC='https://www.googleapis.com/auth/drive.file';
   const web=!window.claude?.use&&location.protocol==='https:',ok=web&&!!GID,ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
