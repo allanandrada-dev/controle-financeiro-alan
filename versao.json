@@ -1,7 +1,9 @@
 {
-  "v": "1.10",
+  "v": "1.12",
   "data": "2027-01-01",
   "itens": [
-    "Conciliação: os lançamentos futuros têm a mesma letra e o mesmo layout da lista do extrato. No celular, cada um aparece em duas linhas e abre ao toque."
+    "Cartão: o desconto de antecipação de parcelas agora conta na fatura em que o banco o abateu, e a soma dos lançamentos bate com o valor pago.",
+    "Cartão: ajustes de centavos de uma loja não são mais confundidos com o pagamento da fatura.",
+    "Cartão e Fluxo de caixa: depois do débito, vale sempre o valor que saiu da conta."
   ]
 }
