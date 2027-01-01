@@ -1,9 +1,7 @@
 {
-  "v": "1.12",
+  "v": "1.14",
   "data": "2027-01-01",
   "itens": [
-    "Cartão: o desconto de antecipação de parcelas agora conta na fatura em que o banco o abateu, e a soma dos lançamentos bate com o valor pago.",
-    "Cartão: ajustes de centavos de uma loja não são mais confundidos com o pagamento da fatura.",
-    "Cartão e Fluxo de caixa: depois do débito, vale sempre o valor que saiu da conta."
+    "Conciliação: os lançamentos futuros agora ficam dentro da lista do extrato, com a marca Futuro. A busca e os filtros valem para eles, e há a situação Futuros. Continuam sem contar como pagos nem entrar no saldo da conta."
   ]
 }
