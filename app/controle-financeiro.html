@@ -664,6 +664,7 @@ main.wrap{padding-bottom:96px}
 /*FIM-VER-CSS*/
 #drvB{position:fixed;left:12px;right:12px;top:70px;z-index:7;max-width:620px;margin:0 auto;background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:14px;line-height:1.35;box-shadow:0 6px 18px #0003}
 #drvB[hidden]{display:none}#drvB>span:first-child{flex:1 1 220px}#drvB button{min-height:40px;padding:6px 14px}#drvSec a:not(.nvl){color:var(--ink)}#drvO select{max-width:100%}
+@media(max-width:640px){#prov tr.ro{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0}#prov tr.ro td{display:block!important;width:auto!important;padding:0!important;border:0!important;text-align:left;position:static!important}#prov tr.ro td:first-child{grid-column:1/-1}#prov tr.ro td:last-child{text-align:right}}
 </style>
 </head>
 <body>
@@ -840,7 +841,7 @@ main.wrap{padding-bottom:96px}
     <div class="card"><h2>Por classe</h2><div class="hbars" id="byCls"></div></div>
     <div class="card"><div class="roh"><h2>Proventos de FII</h2><button id="provEd">Editar proventos</button></div><div class="small" style="margin-bottom:6px">Mostra os proventos pagos no mês escolhido no topo.</div>
       <div class="scroll"><table class="stack"><thead id="provH"><tr><th>Data</th><th>Ativo</th><th class="num">Por cota</th><th class="num">Valor</th><th>Recebido</th><th></th></tr></thead><tbody id="prov"></tbody></table></div>
-      <div class="bar"><button id="addProv">Adicionar provento</button><button id="provBusca" hidden>Buscar proventos</button><span class="small" id="provT"></span></div>
+      <div class="bar"><button id="addProv">Adicionar provento</button><button id="provBusca" hidden>Buscar proventos</button><span class="small" id="provT"></span></div><div class="small" id="provDl" style="margin-top:8px" hidden></div><div class="small" id="provAv" role="status" style="margin-top:8px" hidden></div>
     </div>
   </div>
   <div class="card" style="margin-bottom:20px">
@@ -1152,6 +1153,7 @@ function renderInv(){
     $('prov').innerHTML=(pm.length?'':`<tr><td colspan="6" class="small">Nenhum provento em ${esc(mf?mLbl(mf):'')}.</td></tr>`)+pr.map((p,i)=>[p,i]).filter(([p])=>!mf||String(p.data||'').slice(0,7)===mf).map(([p,i])=>!S.prEd?provRow(p,i):`<tr><td><input type="date" data-p="${i}" data-f="data" value="${esc(p.data||'')}" aria-label="Data do provento"></td><td><select data-p="${i}" data-f="ativoId" aria-label="Fundo do provento" style="max-width:260px">${provOpts(p)}</select></td><td><input class="num" inputmode="decimal" data-p="${i}" data-f="porCota" value="${esc(fn(p.porCota))}" aria-label="Valor por cota"></td><td><input class="num" inputmode="decimal" data-p="${i}" data-f="valor" value="${esc(fn(p.valor))}" aria-label="Valor do provento"></td><td><input type="checkbox" data-p="${i}" data-f="ok" ${p.ok?'checked':''} aria-label="Provento recebido"></td><td><button class="x" data-prm="${i}" aria-label="Remover provento">×</button></td></tr>`).join('');
   }
   $('provT').textContent=pm.length?'No mês: recebidos '+fm(pm.filter(p=>p.ok).reduce((s,p)=>s+(Number(p.valor)||0),0))+' · todos '+fm(pm.reduce((s,p)=>s+(Number(p.valor)||0),0)):'';
+  pdTotal(mf);
   $('aCls').innerHTML=classes().map(c=>`<option>${esc(c)}</option>`).join('');
   renderCot();
   try{rxDraw()}catch(e){console.error(e)}
@@ -1213,23 +1215,50 @@ function renderCot(){const c=S.config.cotacoes;
 $('pvRep').onclick=()=>{const d=S.data;if(!d)return;let n=0;grp=uid();
   for(const a of ativos().filter(a=>a.classe===PREV)){if(valAt(a,d)!=null)continue;const l=lastAt(a,d);if(!l)continue;const x=clone(a);x.serie=x.serie||{};x.serie[d]=l.v;write('ativos/'+a.id,x);n++;var src=l.d}
   grp=null;render();toast(n?`Previdência de ${dLbl(src)} copiada para ${dLbl(d)}. Use Desfazer para voltar.`:'A previdência já tem valor nessa data')};
+/* ---------- Buscar proventos: confere FII por FII e mostra quem ficou sem pagamento novo ---------- */
+/*INI-PROVBUSCA*/
+const pbK=L=>L.join(', '),pbD=d=>dLbl(d).slice(0,5);
+async function pbAsk(tks,txt){
+  const r=await smp.json(`Hoje é ${today()}. Busque na web os proventos (rendimentos/dividendos) ${tks.length>1?'dos fundos imobiliários':'do fundo imobiliário'} da B3 ${pbK(tks)}: ${txt} Responda só com JSON neste formato: {"proventos":[{"ticker":"CODIGO","dataPagamento":"AAAA-MM-DD","porCota":1.23}],"fontes":["https://..."]}. porCota é o valor em reais por cota, como número com ponto decimal. Inclua só valores que você encontrou numa fonte; nunca invente ou estime.`,{webSearch:true,modelTier:'default'});
+  if(!Array.isArray(r?.proventos))throw new Error('resposta sem lista');
+  return r.proventos.map(x=>({t:TK(String(x?.ticker||'').trim()),data:String(x?.dataPagamento||''),pc:Math.round(Number(x?.porCota)*10000)/10000})).filter(x=>tks.includes(x.t)&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&x.pc>0)}
+/* já lançado: mesma data; mesmo mês com o mesmo valor por cota; ou recebimento do extrato já no Fluxo */
+function pbTem(itens,t,data,pc){
+  if(itens.some(x=>provTk(x)===t&&(x.data===data||String(x.data||'').slice(0,7)===data.slice(0,7)&&Number(x.porCota)===pc)))return true;
+  const m=data.slice(0,7),d=+data.slice(8);
+  return [m,addM(m,1)].some(k=>(S.meses[k]?.entradas||[]).some(e=>e.extrato&&String(e.extrato).toUpperCase().includes(t)&&+e.dia===d))}
+function pbAviso(o){const e=$('provAv');if(!e)return;
+  const L=[];if(o.add.length)L.push('<b>Adicionados:</b> '+o.add.map(x=>`${esc(x.t)} em ${esc(pbD(x.data))}`).join(', ')+'.');
+  if(o.nada.length)L.push(`<b>Sem pagamento futuro encontrado:</b> ${esc(pbK(o.nada))}. Pode ainda não ter sido anunciado; busque de novo mais perto da data.`);
+  if(o.falha.length)L.push(`<b>Não consegui conferir:</b> ${esc(pbK(o.falha))}. Toque em Buscar proventos de novo.`);
+  e.innerHTML=L.map(x=>`<div>${x}</div>`).join('');e.hidden=!L.length}
 $('provBusca').onclick=async()=>{if(!smp)return;const b=$('provBusca');
   const D=datas(),last=D[D.length-1];
   const fs=ativos().filter(a=>ehFII(a)&&TKa(a)&&last&&Number(lastAt(a,last)?.v)>0);
   if(!fs.length){toast('Nenhum FII com posição atual');return}
   let lim=null;try{lim=await smp.limits?.()}catch(e){}
   if(!lim?.webSearch){toast('A busca na web não está disponível aqui');return}
-  const tks=fs.map(a=>TKa(a));b.disabled=true;toast('Buscando proventos de '+tks.join(', ')+'. Pode levar até um minuto…');
+  const tks=[...new Set(fs.map(a=>TKa(a)))],hoje=today();b.disabled=true;$('provAv').hidden=true;toast('Buscando proventos de '+pbK(tks)+'. Pode levar até dois minutos…');
   try{
-    const r=await smp.json(`Hoje é ${today()}. Busque na web os proventos (rendimentos/dividendos) dos fundos imobiliários da B3 ${tks.join(', ')}: para cada um, os 3 últimos já pagos e qualquer um já anunciado e ainda não pago. Responda só com JSON neste formato: {"proventos":[{"ticker":"CODIGO","dataPagamento":"AAAA-MM-DD","porCota":1.23}],"fontes":["https://..."]}. porCota é o valor em reais por cota, como número com ponto decimal. Inclua só valores que você encontrou numa fonte; nunca invente ou estime.`,{webSearch:true,modelTier:'default'});
-    const p=provDoc(),have=new Set(p.itens.map(x=>provTk(x)+'|'+x.data)),hoje=today();let n=0;
-    const L=(Array.isArray(r?.proventos)?r.proventos:[]).filter(x=>tks.includes(String(x?.ticker||'').toUpperCase())&&/^\d{4}-\d{2}-\d{2}$/.test(x?.dataPagamento||'')&&Number(x?.porCota)>0).sort((a,b)=>a.dataPagamento<b.dataPagamento?-1:1);
-    for(const x of L){const t=String(x.ticker).toUpperCase(),a=fs.find(f=>TKa(f)===t),k=t+'|'+x.dataPagamento;if(have.has(k))continue;have.add(k);const pc=Math.round(Number(x.porCota)*10000)/10000,q=Number(a?.cota);
-      p.itens.push({data:x.dataPagamento,ativo:a?.nome||t,ticker:t,...(a?{ativoId:a.id}:{}),porCota:pc,valor:q>0?Math.round(q*pc*100)/100:null,ok:x.dataPagamento<=hoje,auto:true});n++}
-    if(n)write('config/proventos',p);
-    toast(n?`${n} ${n>1?'proventos novos adicionados':'provento novo adicionado'}. Use Desfazer para voltar.`:L.length?'Nenhum provento novo: os encontrados já estavam na lista':'Não encontrei proventos agora. Tente de novo.');
+    let R=[],err=null;
+    try{R=await pbAsk(tks,'para cada um, os 3 últimos já pagos e qualquer um já anunciado e ainda não pago. Não deixe nenhum fundo de fora.')}catch(e){err=e;if(e?.code==='rate_limited'||e?.code==='not_granted')throw e}
+    /* quem não tem pagamento de hoje em diante, na resposta ou na lista, é perguntado de novo, sozinho */
+    const prox=t=>R.some(x=>x.t===t&&x.data>=hoje)||provDoc().itens.some(x=>provTk(x)===t&&x.data>=hoje);
+    const pend=tks.filter(t=>!prox(t)),falha=[];
+    if(pend.length)toast('Conferindo um por um: '+pbK(pend)+'…');
+    for(let i=0;i<pend.length;i+=3)await Promise.all(pend.slice(i,i+3).map(async t=>{
+      try{R.push(...await pbAsk([t],'os 2 últimos já pagos e, principalmente, o próximo rendimento já anunciado com pagamento de hoje em diante (data de pagamento e valor por cota). Procure o anúncio mais recente do fundo. Se ainda não houver anúncio, traga só os já pagos.'))}catch(e){err=e;falha.push(t)}}));
+    if(falha.length===tks.length)throw err;
+    const nada=pend.filter(t=>!falha.includes(t)&&!prox(t));
+    const p=provDoc(),add=[];
+    for(const x of R.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0)){if(pbTem(p.itens,x.t,x.data,x.pc))continue;const a=fs.find(f=>TKa(f)===x.t),q=Number(a?.cota);
+      p.itens.push({data:x.data,ativo:a?.nome||x.t,ticker:x.t,...(a?{ativoId:a.id}:{}),porCota:x.pc,valor:q>0?Math.round(q*x.pc*100)/100:null,ok:x.data<=hoje,auto:true});add.push(x)}
+    if(add.length)write('config/proventos',p);
+    pbAviso({add,nada,falha});
+    const n=add.length;toast(n?`${n} ${n>1?'proventos novos adicionados':'provento novo adicionado'}. Use Desfazer para voltar.`:falha.length?'Não consegui conferir todos os FIIs. Veja o aviso em Proventos de FII.':'Nenhum provento novo');
   }catch(e){toast(e?.code==='rate_limited'?'Limite de uso atingido. Tente mais tarde.':e?.code==='not_granted'?'Sem permissão para consultar o Claude.':'Não consegui buscar os proventos.')}
   finally{b.disabled=false;render()}};
+/*FIM-PROVBUSCA*/
 /* grava cotas × cotação na data d e devolve a frase do aviso; mês passado não muda, para não perder o fechamento */
 /* ativo cadastrado só com cotas, sem nenhum valor ainda */
 function cotNovo(a){return !Object.keys(a.serie||{}).length&&Number(a.cota)>0}
@@ -2827,7 +2856,23 @@ function invHead(){const h=$('atvH');h.innerHTML=S.invEd?`<tr><th>Ativo</th><th 
 function invRow(a,v,dv){const vr=vrDe(a),rp=regAnt();const t=TKa(a),sub=[a.nomeFundo&&a.nomeFundo!==a.nome?a.nomeFundo:t&&!String(a.nome).toUpperCase().startsWith(t)?t:'',a.cota!=null?`${fn(a.cota).replace(',00','')} ${a.cota===1?'cota':'cotas'}`:'',a.contaNoTotal===false&&a.classe!==PREV?'fora do total':''].filter(Boolean).join(' · ');
   const c=S.config.cotacoes?.itens?.[cKey(a)],ct=c?.preco!=null?`${esc(a.nomeFundo?'R$ '+Number(c.preco).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:6}):fmc(c.preco))}${c.data?`<div class="small${c.data<bdAntes(today(),a.nomeFundo?3:1)?' neg':''}">em ${esc(dLbl(c.data).slice(0,5))}${c.fonte?' · '+esc(c.fonte):''}</div>`:''}`:'';
   return `<tr class="ro"><td><button class="nmb" data-aed="${esc(a.id)}" title="Editar ${esc(a.nome)}">${esc(a.nome)}</button>${sub?`<div class="small">${esc(sub)}</div>`:''}</td><td class="num q">${ct}</td><td class="num dr ${vrCls(vr)}" data-r="${rp?esc(dLbl(rp).slice(0,5)):''}">${vr==null?'':(vr>0?'+':'')+esc(fm(vr))}</td><td class="num d ${dv<0?'neg':dv>0?'pos':''}">${dv==null?'':(dv>0?'+':'')+esc(fm(dv))}</td><td class="num v">${v==null?'<span class="small">sem valor</span>':esc(fmc(v))}</td><td class="aed-b num"><button class="chip" data-aed="${esc(a.id)}" aria-label="Editar ${esc(a.nome)}">Editar</button></td></tr>`}
-function provRow(p,i){return `<tr class="ro"><td><b style="font-weight:500">${esc(provNome(p)||'Sem ativo')}</b>${provAtv(p)&&TKa(provAtv(p))&&!String(provNome(p)).toUpperCase().startsWith(TKa(provAtv(p)))?` <span class="small">${esc(TKa(provAtv(p)))}</span>`:''}<div class="small">${esc(p.data?dLbl(p.data):'sem data')}${p.porCota!=null?` · ${esc(fmc(p.porCota))} por cota`:''}</div></td><td class="num"><b style="font-weight:600">${esc(fmc(p.valor))}</b></td><td class="num"><label class="small" style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" data-p="${i}" data-f="ok" ${p.ok?'checked':''} aria-label="Recebido: ${esc(provNome(p)||'provento')}"> recebido</label></td></tr>`}
+/*INI-PROVDELTA*/
+/* proventos de cada FII no mês: a lista de proventos e, para quem não está nela, o rendimento que veio do extrato */
+function pdMes(m){return memo('pd'+m,()=>{const o={};for(const x of provMes(m))o[x.nome]=(o[x.nome]||0)+x.valor;
+  const e={};for(const x of S.meses[m]?.entradas||[]){const t=(String(x.extrato||'').toUpperCase().match(/RENDIMENTO\s+([A-Z]{4}\d{1,2})\b/)||[])[1];if(t&&!o[t]&&Number(x.valor)>0)e[t]=(e[t]||0)+Number(x.valor)}
+  return {...o,...e}})}
+function pdTx(a,b){const d=Math.round((a-b)*100)/100;return d?`<span class="${d>0?'pos':'neg'}">${d>0?'▲ +':'▼ −'}${esc(fmc(Math.abs(d)))} (${d>0?'+':'−'}${Math.abs(d/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%)</span>`:'= sem mudança'}
+const pdNm=m=>mLbl(m);
+/* variação do FII na linha dele; com dois pagamentos no mês, a soma vai só na primeira linha */
+function pdLinha(p,i){const m=String(p.data||'').slice(0,7),t=provTk(p);if(!/^\d{4}-\d{2}$/.test(m)||!t||!(Number(p.valor)>0))return '';
+  const L=S.config.proventos?.itens||[];if(L.findIndex(x=>provTk(x)===t&&String(x.data||'').slice(0,7)===m&&Number(x.valor)>0)!==i)return '';
+  const b=pdMes(addM(m,-1))[t];return `<div class="small" style="font-weight:400">${b>0?pdTx(pdMes(m)[t],b):'sem valor no mês anterior'}</div>`}
+/* total: só os FIIs com valor nos dois meses, para mês incompleto não parecer queda */
+function pdTotal(m){const el=$('provDl');if(!el)return;el.hidden=true;if(!m)return;const ant=addM(m,-1),A=pdMes(m),B=pdMes(ant),ks=Object.keys(A).filter(t=>B[t]>0);if(!ks.length)return;
+  const s=o=>ks.reduce((v,t)=>v+o[t],0),so=Object.keys(B).filter(t=>!A[t]).sort(),ls=new Set(provMes(m).map(x=>x.nome)),ex=ks.filter(t=>!ls.has(t)).sort(),no=Object.keys(A).filter(t=>!B[t]).sort();
+  el.innerHTML=`Em relação a ${esc(pdNm(ant))}: ${pdTx(s(A),s(B))}`+(so.length?`<div>Sem contar ${esc(so.join(', '))}, ainda sem valor em ${esc(pdNm(m))}.</div>`:'')+(no.length?`<div>Sem contar ${esc(no.join(', '))}, sem valor em ${esc(pdNm(ant))}.</div>`:'')+(ex.length?`<div>Inclui ${ex.map(t=>esc(t)+' ('+esc(fmc(A[t]))+')').join(', ')}, que está no Fluxo pelo extrato e não aparece na lista acima.</div>`:'');el.hidden=false}
+/*FIM-PROVDELTA*/
+function provRow(p,i){return `<tr class="ro"><td><b style="font-weight:500">${esc(provNome(p)||'Sem ativo')}</b>${provAtv(p)&&TKa(provAtv(p))&&!String(provNome(p)).toUpperCase().startsWith(TKa(provAtv(p)))?` <span class="small">${esc(TKa(provAtv(p)))}</span>`:''}<div class="small">${esc(p.data?dLbl(p.data):'sem data')}${p.porCota!=null?` · ${esc(fmc(p.porCota))} por cota`:''}</div></td><td class="num"><b style="font-weight:600">${esc(fmc(p.valor))}</b>${pdLinha(p,i)}</td><td class="num"><label class="small" style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" data-p="${i}" data-f="ok" ${p.ok?'checked':''} aria-label="Recebido: ${esc(provNome(p)||'provento')}"> recebido</label></td></tr>`}
 $('atvEd').onclick=()=>{S.invEd=!S.invEd;render()};$('provEd').onclick=()=>{S.prEd=!S.prEd;render()};
 
 /* Seções recolhidas do Resumo: a escolha fica guardada neste aparelho */
@@ -3441,7 +3486,7 @@ for(const id of['orc','regras']){const c=$(id).querySelector('.card');for(const 
       }catch(e){console.error(e);ok.textContent='Apagar tudo';ok.disabled=false;toast('Não consegui apagar tudo. Tente de novo.')}}};
 }
 /*VER-JS*/
-const VERSOES=[{"v":"1.6","data":"2026-12-27","itens":["Google Drive, opcional: na página da internet, entre com sua conta Google e veja os mesmos dados no celular e no computador. Eles ficam em um arquivo no seu próprio Drive. Quem não entrar continua guardando só no navegador.","Se você mudar coisas em dois aparelhos, o app junta as mudanças e só pergunta quando as duas mexeram no mesmo ponto."]},{"v":"1.5","data":"2026-12-26","itens":["O arquivo do computador avisa quando sai uma versão nova e leva à página de download. Só o número da versão é consultado: nenhum dado seu é enviado."]},{"v":"1.4","data":"2026-12-26","itens":["Se o app não conseguir abrir os dados da sua conta do Claude, ele avisa e pergunta o que fazer, em vez de passar a guardar só no navegador sem alerta.","Uma mudança que não foi salva continua na tela até você tentar de novo, mesmo quando chegam outros dados da conta."]},{"v":"1.3","data":"2026-12-25","itens":["Gráfico Rentabilidade x CDI, com o CDI diário do Banco Central. No arquivo do computador ele se atualiza sozinho; dentro do Claude, use Atualizar CDI.","O gráfico compara com o CDI os fundos de investimento, pelas cotas da CVM, e a previdência, pelo histórico em PDF. Ações e FIIs ainda ficam fora."]},{"v":"1.2","data":"2026-12-25","itens":["Cotas de fundos de investimento: baixe o arquivo gratuito da CVM pelo link, envie no app e ele calcula o valor de cada fundo pelo CNPJ e pela quantidade de cotas.","Fundos cadastrados só com a quantidade de cotas, sem valor, também entram em Atualizar cotações."]},{"v":"1.1","data":"2026-12-25","itens":["Número da versão, data e histórico do que mudou no menu ⋯, com aviso ao abrir uma versão diferente da última usada.","No arquivo do computador, dá para ver, trocar ou apagar a chave da brapi quando quiser.","Atualizar cotações avisa quando a cotação mudaria muito o valor do ativo, com botão para aplicar."]},{"v":"1.0","data":"2026-12-25","itens":["Primeira versão para compartilhar, em branco: fluxo de caixa, cartão, investimentos, imóvel e orçamento.","Fatura do cartão em PDF, inclusive com senha.","Criar, renomear e excluir categorias, e escolher a categoria na conciliação.","Botão para adicionar ao fluxo todos os lançamentos do extrato que faltam.","Fatura, fluxo e resumo seguem a data de corte escolhida.","Cotações para ações e FIIs, com qualquer nome de classe.","Opção de apagar todos os dados."]}];
+const VERSOES=[{"v":"1.7","data":"2027-01-01","itens":["Proventos de FII, em Investimentos, mostra quanto cada fundo e o total do mês subiram ou caíram em relação ao mês anterior. O total compara só os fundos com valor nos dois meses."]},{"v":"1.6","data":"2026-12-27","itens":["Google Drive, opcional: na página da internet, entre com sua conta Google e veja os mesmos dados no celular e no computador. Eles ficam em um arquivo no seu próprio Drive. Quem não entrar continua guardando só no navegador.","Se você mudar coisas em dois aparelhos, o app junta as mudanças e só pergunta quando as duas mexeram no mesmo ponto."]},{"v":"1.5","data":"2026-12-26","itens":["O arquivo do computador avisa quando sai uma versão nova e leva à página de download. Só o número da versão é consultado: nenhum dado seu é enviado."]},{"v":"1.4","data":"2026-12-26","itens":["Se o app não conseguir abrir os dados da sua conta do Claude, ele avisa e pergunta o que fazer, em vez de passar a guardar só no navegador sem alerta.","Uma mudança que não foi salva continua na tela até você tentar de novo, mesmo quando chegam outros dados da conta."]},{"v":"1.3","data":"2026-12-25","itens":["Gráfico Rentabilidade x CDI, com o CDI diário do Banco Central. No arquivo do computador ele se atualiza sozinho; dentro do Claude, use Atualizar CDI.","O gráfico compara com o CDI os fundos de investimento, pelas cotas da CVM, e a previdência, pelo histórico em PDF. Ações e FIIs ainda ficam fora."]},{"v":"1.2","data":"2026-12-25","itens":["Cotas de fundos de investimento: baixe o arquivo gratuito da CVM pelo link, envie no app e ele calcula o valor de cada fundo pelo CNPJ e pela quantidade de cotas.","Fundos cadastrados só com a quantidade de cotas, sem valor, também entram em Atualizar cotações."]},{"v":"1.1","data":"2026-12-25","itens":["Número da versão, data e histórico do que mudou no menu ⋯, com aviso ao abrir uma versão diferente da última usada.","No arquivo do computador, dá para ver, trocar ou apagar a chave da brapi quando quiser.","Atualizar cotações avisa quando a cotação mudaria muito o valor do ativo, com botão para aplicar."]},{"v":"1.0","data":"2026-12-25","itens":["Primeira versão para compartilhar, em branco: fluxo de caixa, cartão, investimentos, imóvel e orçamento.","Fatura do cartão em PDF, inclusive com senha.","Criar, renomear e excluir categorias, e escolher a categoria na conciliação.","Botão para adicionar ao fluxo todos os lançamentos do extrato que faltam.","Fatura, fluxo e resumo seguem a data de corte escolhida.","Cotações para ações e FIIs, com qualquer nome de classe.","Opção de apagar todos os dados."]}];
 {const VK='controleFinanceiroModelo.versao',at=VERSOES[0],dt=d=>d.split('-').reverse().join('/'),
   cmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);return x[0]-y[0]||(x[1]||0)-(y[1]||0)},
   arq=!window.claude?.use;
