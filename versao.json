@@ -1,8 +1,7 @@
 {
-  "v": "1.17",
+  "v": "1.20",
   "data": "2027-01-01",
   "itens": [
-    "Orçamento: cada categoria agora mostra separados o atual (já gasto), o declarado (lançado e ainda não saiu) e a previsão que falta para a sua média do mês. Nada conta em duas partes.",
-    "Orçamento: a barra compara a soma das três partes com o teto e avisa quando só a previsão deve passar dele."
+    "Orçamento: na conta corrente, o valor orçado pode ser digitado na própria linha da categoria, sem abrir. As contas fixas ficam como estão e a margem se ajusta."
   ]
 }
