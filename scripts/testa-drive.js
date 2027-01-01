@@ -1,6 +1,6 @@
 // Testa a gravação no Google Drive com um Drive simulado e vários aparelhos. Uso: node scripts/testa-drive.js <app.html> (precisa do Playwright)
 const {chromium}=require('playwright'),fs=require('fs');
-const html=fs.readFileSync(process.argv[2],'utf8').replace(/const GID='[^']*';/,"const GID='x.apps';").replace("DRV.painel();\n","DRV.painel();window.S=S;window.write=write;window.DRV=DRV;Object.defineProperty(window,'MD_MODE',{get:()=>MD_MODE});\n");
+const html=fs.readFileSync(process.argv[2],'utf8').replace(/const GID='[^']*';/,"const GID='x.apps';").replace("DRV.painel();\n","DRV.painel();window.S=S;window.write=write;window.DRV=DRV;window.orcPut=orcPut;window.orcT=orcT;Object.defineProperty(window,'MD_MODE',{get:()=>MD_MODE});\n");
 const O='https://allanandrada-dev.github.io/controle-financeiro-alan/app/controle-financeiro.html';
 const D={files:{},n:0,rev:0,down:false,exp:false,log:[],hook:null};
 const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
@@ -53,6 +53,11 @@ const gsi=`window.google={accounts:{oauth2:{initTokenClient:c=>({requestAccessTo
  const cA=conc(await G(A)),cB=conc(await G(B)),lk=c=>c.fut.itens.map(x=>x.link).join();ok('junta ligações de futuros e regras dos dois',lk(cA)==='s1,a3'&&lk(cB)==='s1,a3'&&!!cA.sug['s|um']&&!!cA.sug['s|dois']&&(await st(B)).n===0,JSON.stringify([cA,cB]));
  await muCo(A,c=>{c.fut={em:'2026-12-22',arq:'b.pdf',itens:[fx('2026-12-30')]};c.sug['s|tres']={ok:'Casa'}});await muCo(B,c=>{c.fut={em:'2026-12-21',arq:'c.pdf',itens:[fx('2026-12-31')]};c.sug['s|quatro']={ok:'Casa'}});await sync(A);await sync(B);await sync(A);
  {const a=conc(await G(A)),b=conc(await G(B));ok('dois extratos: vale a lista do mais novo, com as regras dos dois',[a,b].every(c=>c.fut.em==='2026-12-22'&&c.sug['s|tres']&&c.sug['s|quatro']),JSON.stringify([a,b]))}
+ // orçamento: teto antigo vira contas fixas + margem, e as mudanças dos dois aparelhos se juntam
+ await sync(A);await sync(B);await W(A,'config/orcamento',{tetos:{Moradia:100,Lazer:50},tetosCart:{Mercado:80},entradas:[],saidas:[{id:'o1',nome:'Aluguel',categoria:'Moradia',valor:70},{id:'o2',nome:'Luz',categoria:'Moradia',valor:10}]});await sync(A);await sync(B);
+ const tt=p=>p.evaluate(()=>{const T=orcT('2026-12');return [T['conta|Moradia'],T['conta|Lazer'],T['cart|Mercado']].join()});ok('orçamento antigo mantém os tetos',await tt(A)==='100,50,80'&&await tt(B)==='100,50,80',await tt(B));
+ await A.evaluate(()=>orcPut(o=>{o.margem.Lazer=60}));await sync(A);await sync(B);await A.evaluate(()=>orcPut(o=>{o.saidas[0].valor=75}));await B.evaluate(()=>orcPut(o=>{o.margem.Moradia=30;o.saidas[1].meses=[12]}));await sync(A);await sync(B);await sync(A);
+ ok('junta conta fixa de um com margem do outro',await tt(A)==='115,60,80'&&await tt(B)==='115,60,80'&&(await st(B)).n===0,await tt(A)+' | '+await tt(B)+JSON.stringify(await st(B)));
  // corrida: outro aparelho grava entre leitura e envio
  await sync(A);D.hook=async(f,nr)=>{const j=JSON.parse(f.revs.at(-1).b);j.dados.meses['2026-12'].saidas.push({id:'z9',nome:'z',valor:9});nr(f,JSON.stringify(j))};
  await add(A,'a4',4);await sync(A);await A.waitForTimeout(300);ok('gravação simultânea não se perde',/a4/.test(ids(arq()))&&/z9/.test(ids(arq())),ids(arq()));

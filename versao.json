@@ -1,9 +1,10 @@
 {
-  "v": "1.12",
+  "v": "1.15",
   "data": "2027-01-01",
   "itens": [
-    "Cartão: o desconto de antecipação de parcelas agora conta na fatura em que o banco o abateu, e a soma dos lançamentos bate com o valor pago.",
-    "Cartão: ajustes de centavos de uma loja não são mais confundidos com o pagamento da fatura.",
-    "Cartão e Fluxo de caixa: depois do débito, vale sempre o valor que saiu da conta."
+    "Orçamento: o modelo do mês agora fica dentro de cada categoria. Na conta corrente, o teto é a soma das contas fixas com a margem para o resto, e cada conta é digitada uma vez só.",
+    "Orçamento: cada conta fixa ou entrada pode valer só em alguns meses, como o IPVA no começo do ano. O mês novo no Fluxo de Caixa começa só com as contas dele.",
+    "Orçamento: resumo no topo com entradas, conta, investimento, cartão e a sobra planejada do mês.",
+    "Orçamento: seus tetos continuam valendo. Na conta corrente, a margem é o que cada teto tinha acima das contas fixas."
   ]
 }
