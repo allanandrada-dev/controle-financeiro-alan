@@ -1,7 +1,7 @@
 {
-  "v": "1.24",
+  "v": "1.25",
   "data": "2027-01-01",
   "itens": [
-    "Investimentos: Enviar arquivo da B3 agora usa o Excel de Posição, com quantidade e valor de cada ativo, e mostra o total para comparar com o da B3. O Excel de Movimentação continua aceito, só para trazer os proventos."
+    "Investimentos: um ativo com \"previdência\" no nome, com ou sem acento, conta como previdência, seja qual for a classe. Ele sai do total sem previdência, aparece em Previdência privada e recebe o histórico em PDF. Ativos com código da B3 não mudam."
   ]
 }
