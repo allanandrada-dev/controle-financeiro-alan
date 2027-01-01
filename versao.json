@@ -1,7 +1,16 @@
 {
-  "v": "1.10",
+  "v": "1.11",
   "data": "2027-01-01",
   "itens": [
-    "Conciliação: os lançamentos futuros têm a mesma letra e o mesmo layout da lista do extrato. No celular, cada um aparece em duas linhas e abre ao toque."
+    "Orçamento: o aviso agora olha a fatura aberta e diz quais categorias vão passar do teto no ritmo atual. Os tetos que passam quase todo mês aparecem à parte, com um botão para usar a média.",
+    "Resumo: aviso de saldo apertado quando a conta ficar abaixo da folga mínima, que você define no Orçamento.",
+    "Resumo: os links conta e cartão abrem direto na lista filtrada, e cada conta a pagar abre a linha dela no Fluxo.",
+    "O mês escolhido numa tela acompanha você nas outras pelo menu.",
+    "Cartão: o topo mostra a fatura, o vencimento, a previsão no fechamento e a comparação com a anterior.",
+    "Desfazer aparece na própria mensagem, inclusive ao remover uma linha do Fluxo.",
+    "Celular: as linhas do Fluxo e as parcelas do apartamento aparecem resumidas e abrem ao toque, e os FIIs aparecem pelo código.",
+    "Lançar: a categoria é sugerida pelo nome, e os lançamentos frequentes ficam a um toque.",
+    "Investimentos: a variação só aparece em quem mudou de valor.",
+    "Para quem começa do zero, o Resumo mostra três primeiros passos."
   ]
 }
