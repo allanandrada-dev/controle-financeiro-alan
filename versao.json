@@ -1,7 +1,7 @@
 {
-  "v": "1.21",
+  "v": "1.22",
   "data": "2027-01-01",
   "itens": [
-    "Orçamento: uma conta fixa nova entra também nos meses já criados do Fluxo de Caixa, do mês atual em diante. Se o mês já tem uma linha com o mesmo nome, ela fica como está."
+    "Investimentos: botão Enviar arquivo da B3. Lê o Excel de Movimentação da Área do Investidor, confere a quantidade de cada ativo e traz ativos novos e proventos que faltam, com prévia antes de gravar."
   ]
 }
