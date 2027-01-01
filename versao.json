@@ -1,7 +1,8 @@
 {
-  "v": "1.16",
+  "v": "1.17",
   "data": "2027-01-01",
   "itens": [
-    "Orçamento: o resumo do topo agora mostra o total de saídas e, abaixo dele, uma linha para conta corrente, investimento e cartão de crédito."
+    "Orçamento: cada categoria agora mostra separados o atual (já gasto), o declarado (lançado e ainda não saiu) e a previsão que falta para a sua média do mês. Nada conta em duas partes.",
+    "Orçamento: a barra compara a soma das três partes com o teto e avisa quando só a previsão deve passar dele."
   ]
 }
