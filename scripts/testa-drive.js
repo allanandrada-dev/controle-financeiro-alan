@@ -46,6 +46,13 @@ const gsi=`window.google={accounts:{oauth2:{initTokenClient:c=>({requestAccessTo
  await B.evaluate(()=>document.querySelector('[data-dv=conf]').click());await B.waitForTimeout(150);
  await B.selectOption('#drvO select','m');await B.evaluate(()=>document.getElementById('drvOk').click());await B.waitForTimeout(500);await sync(A);ok('escolha "deste" vale nos dois',v1(await G(A))===30&&v1(arq())===30,v1(arq()));
  await val(A,40);await val(B,50);await sync(A);await sync(B);await B.evaluate(()=>document.querySelector('[data-dv=conf]').click());await B.selectOption('#drvO select','r');await B.evaluate(()=>document.getElementById('drvOk').click());await B.waitForTimeout(500);ok('escolha "do outro"',v1(await G(B))===40&&v1(arq())===40);
+ // lançamentos futuros e regras da Conciliação
+ const conc=o=>o.config.conc,muCo=async(p,f)=>{const c=conc(await G(p))||{};c.sug=c.sug||{};f(c);await W(p,'config/conc',c)},fx=(d,l)=>({id:d+'#0',data:d,desc:d,valor:-9,...(l?{link:l}:{})});
+ await sync(A);await sync(B);await muCo(A,c=>{c.fut={em:'2026-12-20',arq:'a.pdf',itens:[fx('2026-12-28'),fx('2026-12-29')]}});await sync(A);await sync(B);
+ await muCo(A,c=>{c.fut.itens[0].link='s1';c.sug['s|um']={ok:'Casa'}});await muCo(B,c=>{c.fut.itens[1].link='a3';c.sug['s|dois']={ok:'Lazer'}});await sync(A);await sync(B);await sync(A);
+ const cA=conc(await G(A)),cB=conc(await G(B)),lk=c=>c.fut.itens.map(x=>x.link).join();ok('junta ligações de futuros e regras dos dois',lk(cA)==='s1,a3'&&lk(cB)==='s1,a3'&&!!cA.sug['s|um']&&!!cA.sug['s|dois']&&(await st(B)).n===0,JSON.stringify([cA,cB]));
+ await muCo(A,c=>{c.fut={em:'2026-12-22',arq:'b.pdf',itens:[fx('2026-12-30')]};c.sug['s|tres']={ok:'Casa'}});await muCo(B,c=>{c.fut={em:'2026-12-21',arq:'c.pdf',itens:[fx('2026-12-31')]};c.sug['s|quatro']={ok:'Casa'}});await sync(A);await sync(B);await sync(A);
+ {const a=conc(await G(A)),b=conc(await G(B));ok('dois extratos: vale a lista do mais novo, com as regras dos dois',[a,b].every(c=>c.fut.em==='2026-12-22'&&c.sug['s|tres']&&c.sug['s|quatro']),JSON.stringify([a,b]))}
  // corrida: outro aparelho grava entre leitura e envio
  await sync(A);D.hook=async(f,nr)=>{const j=JSON.parse(f.revs.at(-1).b);j.dados.meses['2026-12'].saidas.push({id:'z9',nome:'z',valor:9});nr(f,JSON.stringify(j))};
  await add(A,'a4',4);await sync(A);await A.waitForTimeout(300);ok('gravação simultânea não se perde',/a4/.test(ids(arq()))&&/z9/.test(ids(arq())),ids(arq()));

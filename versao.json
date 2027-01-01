@@ -1,7 +1,11 @@
 {
-  "v": "1.7",
+  "v": "1.8",
   "data": "2027-01-01",
   "itens": [
-    "Proventos de FII, em Investimentos, mostra quanto cada fundo e o total do mês subiram ou caíram em relação ao mês anterior. O total compara só os fundos com valor nos dois meses."
+    "Conciliação: marque vários movimentos do extrato e mude a categoria de todos de uma vez, como já dava para fazer em Cartões.",
+    "Conciliação: botão Regras de categoria para procurar, trocar, apagar e revisar as regras do extrato. Um movimento fora do fluxo entra já com a categoria da regra dele.",
+    "Conciliação: botão Excluir não conciliados, para tirar do fluxo as entradas e saídas que não apareceram no extrato. A lista aparece antes para conferir e o Desfazer traz tudo de volta.",
+    "Conciliação: os lançamentos futuros do extrato aparecem numa lista própria, ligados às linhas do fluxo. Dá para criar a linha que falta ou usar o valor e o dia do banco. Eles não contam como pagos nem entram no saldo da conta.",
+    "Fluxo de caixa: ao ver um período de vários meses, os rendimentos de FIIs aparecem em Proventos FII, e não mais em Outros."
   ]
 }
