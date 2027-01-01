@@ -1,5 +1,5 @@
 {
-  "v": "1.11",
+  "v": "1.13",
   "data": "2027-01-01",
   "itens": [
     "Orçamento: o aviso agora olha a fatura aberta e diz quais categorias vão passar do teto no ritmo atual. Os tetos que passam quase todo mês aparecem à parte, com um botão para usar a média.",
