@@ -1,7 +1,7 @@
 {
-  "v": "1.9",
+  "v": "1.10",
   "data": "2027-01-01",
   "itens": [
-    "Conciliação: os lançamentos futuros do extrato em PDF usam o sinal que o banco imprime, mesmo quando uma entrada vem sob o título Saídas futuras."
+    "Conciliação: os lançamentos futuros têm a mesma letra e o mesmo layout da lista do extrato. No celular, cada um aparece em duas linhas e abre ao toque."
   ]
 }
