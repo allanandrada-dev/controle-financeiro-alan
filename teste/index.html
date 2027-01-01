@@ -4057,7 +4057,7 @@ function b3LerPos(abas){const r={pos:{},nomes:{},n:0,dir:0};
       const cd=I.c>=0?String(x[I.c]??'').trim().toUpperCase():'',N=b3Prod(nm)||b3Prod(cd+' - '+nm)||{t:nm,nome:nm,rf:true,nt:true};if(N.dir){r.dir++;continue}
       const v=V.map(k=>b3N(x[k])).find(y=>y>0)??null,o=r.pos[N.t]=r.pos[N.t]||{q:0,v:0};r.nomes[N.t]=N;o.q=b3R(o.q+q,6);if(v==null)o.v=null;else if(o.v!=null)o.v=b3R(o.v+v)}}
   return r}
-function b3PlanoPos(r){const A=[],ok=[],C=[0,0,0],d=datas().pop(),mes=d&&d.slice(0,7)===today().slice(0,7);
+function b3PlanoPos(r){const A=[],ok=[],C=[0,0,0],D=datas(),d=D[D.length-1],mes=d&&d.slice(0,7)===today().slice(0,7);
   for(const t of Object.keys(r.pos).sort()){const N=r.nomes[t],{q,v}=r.pos[t],a=b3Atv(t,N),at=a?.cota==null?null:Number(a.cota),x={t,N,a,at,para:q,val:v};
     if(!a){A.push({...x,on:true});continue}
     if(v>0&&mes){C[0]+=Number(valAt(a,d))||0;C[1]+=v;C[2]++}
@@ -4093,7 +4093,7 @@ function b3Previa(){const {r,A,ok,C,P,jaP}=b3Pend,pos=!r.mov,pl=(n,a,b)=>`${n} $
   const gr=(x,i)=>`<div class="b3l"><input type="checkbox" data-b3a="${i}" id="b3a${i}"${x.on?' checked':''}><div><label for="b3a${i}"><b>${esc(x.a?.nome||x.t)}</b>${x.a&&!x.N.nt?` <span class="small">${esc(x.t)}</span>`:''}: ${x.soV?`${x.va==null?'sem valor':esc(fmc(x.va))} → <b>${esc(fmc(x.val))}</b>`:x.a?`${x.at==null?'sem quantidade':esc(b3Q(x.at))} → <b>${esc(b3Q(x.para))}</b>`:`ativo novo, <b>${esc(b3Q(x.para))}</b>${b3Val(x)>0?' · '+esc(fmc(b3Val(x))):''}`}</label>${x.a?'':`<div class="small">${x.N.td||x.N.nome===x.t?'':esc(x.N.nome)+' · '}<label>Classe <select data-b3c="${i}" style="width:auto">${cls.map(c=>`<option${c===(x.cls||b3ClsDe(x.N))?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>`}<div class="small">${esc(nota(x))}</div></div></div>`;
   const falta=pos?b3Falta(r):[],nada=!A.length&&!P.length,T=pos?b3R(Object.values(r.pos).reduce((s,x)=>s+(x.v||0),0)):0,sv=pos?Object.values(r.pos).filter(x=>!(x.v>0)).length:0;
   $('b3Prev').innerHTML=`<div><b>${pos?'Posição da B3':`Proventos da B3, de ${esc(dLbl(r.de))} a ${esc(dLbl(r.ate))}`}</b></div>
-    ${pos?`<div style="margin-top:6px">Total do arquivo: <b>${esc(fmc(T))}</b> em ${esc(pl(Object.keys(r.pos).length,'ativo','ativos'))}${sv?`, sem contar ${sv} sem valor`:''}. Deve ser igual ao que a B3 mostra.</div>${C[2]?`<div class="small" style="margin-top:4px">${C[2]>1?`Os ${C[2]} desses ativos que já estão no app somam`:'O que já está no app vale'} ${esc(fmc(C[0]))} nele e ${esc(fmc(C[1]))} na B3. Quantidades diferentes e cotações de outro dia explicam a diferença.</div>`:''}`:''}
+    ${pos?`<div style="margin-top:6px">Total do arquivo: <b>${esc(fmc(T))}</b> em ${esc(pl(Object.keys(r.pos).length,'ativo','ativos'))}${sv?`, sem contar ${sv} sem valor`:''}. Deve ser igual ao que a B3 mostra.</div>${C[2]?`<div class="small" style="margin-top:4px">${C[2]>1?`Os ${C[2]} desses ativos que já estão no app somam`:'O que já está no app vale'} ${esc(fmc(C[0]))} nele e ${esc(fmc(C[1]))} na B3.${Math.abs(C[0]-C[1])<0.01?'':' Quantidades diferentes e cotações de outro dia explicam a diferença.'}</div>`:''}`:''}
     <div class="small" style="margin:4px 0 0">${ok.length?`${esc(pl(ok.length,'ativo já bate','ativos já batem'))} com o app: ${esc(ok.join(', '))}.`:''}${jaP?`${esc(pl(jaP,'provento já estava','proventos já estavam'))} no app.`:''}</div>
     ${nada?'<div style="margin-top:10px">Nada novo para gravar.</div>':''}
     ${A.length?`<h3 class="b3h">Ativos</h3>${A.map(gr).join('')}`:''}
