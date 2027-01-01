@@ -1,7 +1,7 @@
 {
-  "v": "1.23",
+  "v": "1.24",
   "data": "2027-01-01",
   "itens": [
-    "Investimentos: Enviar arquivo da B3 monta a carteira com quantidade e valor de cada ativo. Aceita também o Excel de Posição, com a carteira completa, e lê CDB, LCI, LCA, debêntures, incorporações, bonificações e o mesmo ativo em duas corretoras."
+    "Investimentos: Enviar arquivo da B3 agora usa o Excel de Posição, com quantidade e valor de cada ativo, e mostra o total para comparar com o da B3. O Excel de Movimentação continua aceito, só para trazer os proventos."
   ]
 }
