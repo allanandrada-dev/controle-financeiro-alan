@@ -1,7 +1,10 @@
 {
-  "v": "1.14",
+  "v": "1.15",
   "data": "2027-01-01",
   "itens": [
-    "Conciliação: os lançamentos futuros agora ficam dentro da lista do extrato, com a marca Futuro. A busca e os filtros valem para eles, e há a situação Futuros. Continuam sem contar como pagos nem entrar no saldo da conta."
+    "Orçamento: o modelo do mês agora fica dentro de cada categoria. Na conta corrente, o teto é a soma das contas fixas com a margem para o resto, e cada conta é digitada uma vez só.",
+    "Orçamento: cada conta fixa ou entrada pode valer só em alguns meses, como o IPVA no começo do ano. O mês novo no Fluxo de Caixa começa só com as contas dele.",
+    "Orçamento: resumo no topo com entradas, conta, investimento, cartão e a sobra planejada do mês.",
+    "Orçamento: seus tetos continuam valendo. Na conta corrente, a margem é o que cada teto tinha acima das contas fixas."
   ]
 }
