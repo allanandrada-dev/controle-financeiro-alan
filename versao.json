@@ -1,7 +1,7 @@
 {
-  "v": "1.20",
+  "v": "1.21",
   "data": "2027-01-01",
   "itens": [
-    "Orçamento: na conta corrente, o valor orçado pode ser digitado na própria linha da categoria, sem abrir. As contas fixas ficam como estão e a margem se ajusta."
+    "Orçamento: uma conta fixa nova entra também nos meses já criados do Fluxo de Caixa, do mês atual em diante. Se o mês já tem uma linha com o mesmo nome, ela fica como está."
   ]
 }
