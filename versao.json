@@ -2,6 +2,6 @@
   "v": "1.22",
   "data": "2027-01-01",
   "itens": [
-    "Investimentos: botão Enviar arquivo da B3. Lê o Excel de Movimentação da Área do Investidor, confere a quantidade de cada ativo e traz ativos novos e proventos que faltam, com prévia antes de gravar."
+    "Investimentos: botão Enviar arquivo da B3, no card Investimentos (sem previdência). Lê o Excel de Movimentação da Área do Investidor, confere a quantidade de cada ativo e traz ativos novos e proventos que faltam, com prévia antes de gravar."
   ]
 }
