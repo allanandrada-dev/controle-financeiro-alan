@@ -1,8 +1,14 @@
 {
-  "v": "1.30",
+  "v": "1.31",
   "data": "2027-01-02",
   "itens": [
-    "Letra padronizada no app inteiro, no mesmo tamanho do Fluxo de caixa: títulos, categorias, linhas e detalhes têm o mesmo tamanho em todas as telas, no celular e no computador.",
-    "No celular, os nomes que vêm todos em maiúsculas aparecem com a primeira letra maiúscula e as demais minúsculas também no Resumo, no Cartão, na busca e nas regras de categoria. O nome guardado não muda."
+    "No celular, o botão + fica na barra de baixo, sempre à vista, e não cobre mais os valores.",
+    "Fluxo de caixa no celular: mês e envio na mesma linha, atalhos para Saídas, Entradas e Conciliação presos no topo e quadros mais curtos. Vários meses e Novo mês ficam no botão ⋯.",
+    "Ao tocar num lançamento para editar, os campos aparecem inteiros, com os botões Excluir e Concluir.",
+    "Cartão no celular: a lista de lançamentos vem antes do gráfico. As caixas de seleção aparecem ao tocar em Selecionar, também na Conciliação.",
+    "Investimentos no celular: o botão Atualizar reúne cotações, arquivo da B3, histórico da previdência e nova data.",
+    "Resumo no celular: o saldo vem primeiro e os avisos ficam em uma linha, que abre ao toque.",
+    "Excluir não conciliados foi para o fim da Conciliação, e Remover fatura enviada pede confirmação.",
+    "Links e botões pequenos ficaram mais fáceis de tocar."
   ]
 }
