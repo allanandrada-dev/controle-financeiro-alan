@@ -1,14 +1,15 @@
 {
-  "v": "1.31",
+  "v": "1.32",
   "data": "2027-01-02",
   "itens": [
-    "No celular, o botão + fica na barra de baixo, sempre à vista, e não cobre mais os valores.",
-    "Fluxo de caixa no celular: mês e envio na mesma linha, atalhos para Saídas, Entradas e Conciliação presos no topo e quadros mais curtos. Vários meses e Novo mês ficam no botão ⋯.",
-    "Ao tocar num lançamento para editar, os campos aparecem inteiros, com os botões Excluir e Concluir.",
-    "Cartão no celular: a lista de lançamentos vem antes do gráfico. As caixas de seleção aparecem ao tocar em Selecionar, também na Conciliação.",
-    "Investimentos no celular: o botão Atualizar reúne cotações, arquivo da B3, histórico da previdência e nova data.",
-    "Resumo no celular: o saldo vem primeiro e os avisos ficam em uma linha, que abre ao toque.",
-    "Excluir não conciliados foi para o fim da Conciliação, e Remover fatura enviada pede confirmação.",
-    "Links e botões pequenos ficaram mais fáceis de tocar."
+    "No computador, o topo ficou em uma linha só e as telas aproveitam a largura de monitores grandes.",
+    "Fluxo de caixa no computador: quadros do topo mais curtos, botão Abrir todas e atalho para a Conciliação.",
+    "As listas do Fluxo, do Cartão e da Conciliação aparecem como texto; os campos surgem na linha em que o mouse está.",
+    "Cartão: a busca, os títulos das colunas e o gráfico ficam presos ao rolar.",
+    "Clique no título de uma coluna para ordenar o Cartão, a Conciliação e a lista de ativos. O terceiro clique volta à ordem normal.",
+    "Arraste o extrato, a fatura ou outro arquivo para a tela em vez de usar o botão Enviar.",
+    "Atalhos de teclado: setas trocam o mês, N lança, 1 a 5 trocam de tela e ? mostra a lista.",
+    "Resumo com os avisos em uma linha, Investimentos com um só botão Atualizar carteira e Orçamento em duas colunas.",
+    "A busca entende singular e plural, também no celular: viagem acha Viagens."
   ]
 }
