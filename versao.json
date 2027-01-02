@@ -1,8 +1,8 @@
 {
-  "v": "1.33",
+  "v": "1.34",
   "data": "2027-01-02",
   "itens": [
-    "Fluxo de caixa no computador: as listas Entradas e Saídas ficam abaixo dos seus quadros, com a mesma largura.",
-    "O campo de categoria de um lançamento aparece ao clicar na linha para editar, porque o nome do grupo já mostra a categoria."
+    "Investimentos: o gráfico Evolução da Carteira virou uma linha do tempo, com um ponto por mês, escolha de período, valor atual e mudança no topo.",
+    "Passe o cursor ou toque no gráfico para ver a mudança do mês e o valor de cada classe."
   ]
 }
