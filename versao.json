@@ -1,7 +1,7 @@
 {
-  "v": "1.26",
+  "v": "1.27",
   "data": "2027-01-02",
   "itens": [
-    "Fluxo de caixa no celular: letra menor em Entradas e Saídas, nas categorias e nas linhas dentro delas. Nomes que vêm todos em maiúsculas aparecem com a primeira letra maiúscula e as demais minúsculas. Siglas, como IPTU, e o nome guardado não mudam."
+    "Conciliação no celular: a mesma letra menor das linhas do Fluxo de caixa, e os movimentos do extrato com a primeira letra maiúscula e as demais minúsculas. O texto original do extrato continua guardado."
   ]
 }
