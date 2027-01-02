@@ -1,7 +1,9 @@
 {
-  "v": "1.28",
+  "v": "1.29",
   "data": "2027-01-02",
   "itens": [
-    "Celular Android: no Chrome e no Samsung Internet, a letra fica do mesmo tamanho que aparece dentro do app do Claude, um pouco menor que antes."
+    "Fluxo de caixa: em Entradas e Saídas, cada lançamento mostra se já foi realizado, se está pendente ou se o dia passou e ele não apareceu no extrato.",
+    "Os botões no topo de Entradas e de Saídas filtram por situação, com a quantidade e o total de cada uma.",
+    "Tocar no nome sublinhado abre a Conciliação só com o movimento daquele lançamento. Se ele ainda não está no extrato, aparecem os movimentos fora do fluxo que podem ser ele."
   ]
 }
