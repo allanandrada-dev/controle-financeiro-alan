@@ -1,9 +1,8 @@
 {
-  "v": "1.29",
+  "v": "1.30",
   "data": "2027-01-02",
   "itens": [
-    "Fluxo de caixa: em Entradas e Saídas, cada lançamento mostra se já foi realizado, se está pendente ou se o dia passou e ele não apareceu no extrato.",
-    "Os botões no topo de Entradas e de Saídas filtram por situação, com a quantidade e o total de cada uma.",
-    "Tocar no nome sublinhado abre a Conciliação só com o movimento daquele lançamento. Se ele ainda não está no extrato, aparecem os movimentos fora do fluxo que podem ser ele."
+    "Letra padronizada no app inteiro, no mesmo tamanho do Fluxo de caixa: títulos, categorias, linhas e detalhes têm o mesmo tamanho em todas as telas, no celular e no computador.",
+    "No celular, os nomes que vêm todos em maiúsculas aparecem com a primeira letra maiúscula e as demais minúsculas também no Resumo, no Cartão, na busca e nas regras de categoria. O nome guardado não muda."
   ]
 }
