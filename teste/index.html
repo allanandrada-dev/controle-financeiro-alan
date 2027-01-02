@@ -741,9 +741,9 @@ button.bill{width:100%;border:0;border-bottom:1px solid var(--line);border-radiu
   #uxP li{grid-template-columns:34px minmax(0,1fr)}#uxP li button{grid-column:2;justify-self:start}
 }
 /* Fluxo no celular: letra menor nas categorias e nas linhas. Os campos de edição ficam em 16px para o iPhone não dar zoom */
-.fxC{display:none}
+.fxC{display:none!important}.fxD{display:inline!important}
 @media(max-width:700px){
-  .fxD{display:none}.fxC{display:inline}
+  .fxD{display:none!important}.fxC{display:inline!important}
   :is(#ent,#sai) .sgh{font-size:14px;line-height:1.4}:is(#ent,#sai) .sgh .small,:is(#ent,#sai) .sgh .neg{font-size:12px!important}:is(#ent,#sai) .sgh b.num{font-size:13.5px}
   :is(#ent,#sai) .rwb{font-size:13px;line-height:1.4}:is(#ent,#sai) .rwb small{font-size:12px}
   :is(#ent,#sai) .xdet,:is(#ent,#sai) .xdet :is(.small,b){font-size:12px}
